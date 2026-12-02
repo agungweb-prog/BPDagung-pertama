@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BPD Desa Sukadamai | Sistem Informasi</title>
+
+<meta name="description" content="Website Informasi dan Administrasi BPD Desa Sukadamai">
+
+<style>
+:root {
+  --green: #14532d;
+  --green2: #16834a;
+  --light: #f4f8f5;
+  --white: #ffffff;
+  --text: #26352b;
+  --muted: #64748b;
+  --radius: 18px;
+
+  /* Background setiap panel bisa diganti secara terpisah */
+  --bg-home: linear-gradient(120deg,#14532d,#16834a);
+  --bg-profile: linear-gradient(120deg,#183e2b,#467b52);
+  --bg-region: linear-gradient(120deg,#244b3b,#659c75);
+  --bg-agenda: linear-gradient(120deg,#164e42,#398b71);
+  --bg-program: linear-gradient(120deg,#194a36,#43865b);
+  --bg-finance: linear-gradient(120deg,#234a35,#527b53);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--light);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+}
+
+/* HEADER */
+
+header {
+  background: var(--green);
+  color: white;
+  padding: 15px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 3px 15px #0002;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: white;
+  color: var(--green);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  font-weight: bold;
+  border: 2px solid #d1fae5;
+  flex-shrink: 0;
+}
+
+.brand h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.brand p {
+  color: #d1fae5;
+  font-size: 11px;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+}
+
+nav a {
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+nav a:hover {
+  color: #bbf7d0;
+}
+
+.menu-btn {
+  display: none;
+  background: transparent;
+  border: 1px solid #ffffff80;
+  color: white;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* PANEL BACKGROUND */
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.panel-media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  transition: background 0.3s;
+}
+
+/* Video bisa ditempatkan pada panel yang sama */
+
+.panel-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0,0,0,.65),
+    rgba(0,0,0,.22)
+  );
+  z-index: -1;
+}
+
+.panel-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* BERANDA */
+
+.hero {
+  min-height: 490px;
+  background: var(--bg-home);
+  display: flex;
+  align-items: center;
+  padding: 65px 8%;
+  color: white;
+}
+
+.hero .panel-content {
+  max-width: 700px;
+}
+
+.hero-label {
+  display: inline-block;
+  padding: 7px 15px;
+  border: 1px solid #ffffff80;
+  border-radius: 30px;
+  font-size: 12px;
+  margin-bottom: 20px;
+  background: #ffffff15;
+}
+
+.hero h1 {
+  font-size: clamp(32px,5vw,52px);
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.hero p {
+  max-width: 590px;
+  font-size: 16px;
+  color: #ecfdf5;
+}
+
+.btn {
+  display: inline-block;
+  background: white;
+  color: var(--green);
+  padding: 12px 24px;
+  border-radius: 9px;
+  font-weight: bold;
+  margin-top: 25px;
+  transition: .2s;
+}
+
+.btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 15px #0003;
+}
+
+/* SECTION UMUM */
+
+section.content-section {
+  padding: 65px 7%;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.section-title h2 {
+  color: var(--green);
+  font-size: 29px;
+  margin-bottom: 8px;
+}
+
+.section-title p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(220px,1fr)
+  );
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 18px #0000000b;
+  border: 1px solid #e7eee8;
+  transition: .25s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px #00000012;
+}
+
+.card-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  background: #e7f5eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.card h3 {
+  color: var(--green);
+  margin-bottom: 8px;
+  font-size: 17px;
+}
+
+.card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* PROFIL */
+
+.profile {
+  background: var(--bg-profile);
+  padding: 65px 7%;
+  color: white;
+}
+
+.profile .section-title h2,
+.profile .section-title p {
+  color: white;
+}
+
+.profile-box {
+  max-width: 850px;
+  margin: auto;
+  background: #ffffffed;
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 35px;
+  text-align: center;
+}
+
+.profile-box h3 {
+  color: var(--green);
+  margin-bottom: 15px;
+}
+
+/* WILAYAH */
+
+.region {
+  background: var(--bg-region);
+  padding: 65px 7%;
+  color: white;
+}
+
+.region .section-title h2,
+.region .section-title p {
+  color: white;
+}
+
+.region .card {
+  color: var(--text);
+}
+
+/* AGENDA */
+
+.agenda {
+  background: var(--bg-agenda);
+  padding: 65px 7%;
+  color: white;
+}
+
+.agenda .section-title h2,
+.agenda .section-title p {
+  color: white;
+}
+
+/* PROGRAM */
+
+.program {
+  background: var(--bg-program);
+  padding: 65px 7%;
+  color: white;
+}
+
+.program .section-title h2,
+.program .section-title p {
+  color: white;
+}
+
+/* KEUANGAN DAN INVENTARIS */
+
+.finance {
+  background: var(--bg-finance);
+  padding: 65px 7%;
+  color: white;
+}
+
+.finance .section-title h2,
+.finance .section-title p {
+  color: white;
+}
+
+/* ASPIRASI */
+
+.aspiration {
+  background: white;
+  text-align: center;
+  padding: 60px 7%;
+}
+
+.aspiration h2 {
+  color: var(--green);
+  margin-bottom: 10px;
+}
+
+/* ADMIN */
+
+.admin {
+  background: #e6f2e9;
+  padding: 50px 7%;
+  text-align: center;
+}
+
+.admin h2 {
+  color: var(--green);
+  margin-bottom: 10px;
+}
+
+.admin p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.admin-btn {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  padding: 13px 25px;
+  border-radius: 9px;
+  margin-top: 20px;
+  font-weight: bold;
+}
+
+/* FOOTER */
+
+footer {
+  background: #103c25;
+  color: white;
+  padding: 35px 7%;
+  text-align: center;
+}
+
+footer p {
+  font-size: 13px;
+  color: #d1fae5;
+  margin-top: 5px;
+}
+
+/* RESPONSIVE HP */
+
+@media(max-width:850px) {
+  header {
+    padding: 13px 5%;
+  }
+
+  .menu-btn {
+    display: block;
+  }
+
+  nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: var(--green);
+    padding: 18px 5%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 17px;
+  }
+
+  nav.active {
+    display: flex;
+  }
+
+  .hero {
+    min-height: 410px;
+    padding: 55px 7%;
+  }
+
+  section.content-section,
+  .profile,
+  .region,
+  .agenda,
+  .program,
+  .finance {
+    padding: 48px 6%;
+  }
+}
+
+@media(max-width:480px) {
+  .logo {
+    width: 45px;
+    height: 45px;
+  }
+
+  .brand h2 {
+    font-size: 16px;
+  }
+
+  .brand p {
+    font-size: 10px;
+  }
+
+  .hero {
+    min-height: 380px;
+    padding: 45px 7%;
+  }
+
+  .hero h1 {
+    font-size: 32px;
+  }
+
+  .hero p {
+    font-size: 14px;
+  }
+
+  .section-title h2 {
+    font-size: 24px;
+  }
+
+  .profile-box {
+    padding: 24px 18px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+
+  <div class="brand">
+    <div class="logo" id="bpdLogo">BPD</div>
+
+    <div>
+      <h2>BPD DESA SUKADAMAI</h2>
+      <p>Badan Permusyawaratan Desa Sukadamai</p>
+    </div>
+  </div>
+
+  <button class="menu-btn"
+    onclick="toggleMenu()"
+    aria-label="Buka menu">☰</button>
+
+  <nav id="navigation">
+    <a href="#beranda" onclick="closeMenu()">Beranda</a>
+    <a href="#profil" onclick="closeMenu()">Profil</a>
+    <a href="#wilayah" onclick="closeMenu()">Wilayah</a>
+    <a href="#agenda" onclick="closeMenu()">Kegiatan</a>
+    <a href="#program" onclick="closeMenu()">Program</a>
+    <a href="#administrasi" onclick="closeMenu()">Administrasi</a>
+  </nav>
+
+</header>
+
+<!-- BERANDA -->
+<section class="hero panel" id="beranda"
+  data-panel="beranda">
+
+  <div class="panel-media"
+    style="background:var(--bg-home)"></div>
+
+  <div class="panel-content">
+
+    <span class="hero-label">
+      WEBSITE INFORMASI RESMI BPD
+    </span>
+
+    <h1>Selamat Datang di<br>
+      BPD Desa Sukadamai
+    </h1>
+
+    <p>
+      Bersama masyarakat, membangun desa yang
+      transparan, demokratis, aspiratif dan sejahtera.
+      Mewujudkan pelayanan dan pengawasan
+      pemerintahan desa yang lebih baik.
+    </p>
+
+    <a href="#profil" class="btn">
+      Mengenal BPD →
+    </a>
+
+  </div>
+</section>
+
+<!-- PROFIL -->
+<section class="profile panel" id="profil"
+  data-panel="profil">
+
+  <div class="panel-media"
+    style="background:var(--bg-profile)"></div>
+
+  <div class="panel-content">
+
+    <div class="section-title">
+      <h2>Profil BPD</h2>
+      <p>Badan Permusyawaratan Desa Sukadamai</p>
+    </div>
+
+    <div class="profile-box">
+      <h3>Mitra Pemerintah Desa dan Penyalur Aspirasi Masyarakat</h3>
+
+      <p>
+        BPD merupakan lembaga yang melaksanakan fungsi
+        pemerintahan desa, dengan tugas membahas dan
+        menyepakati rancangan peraturan desa bersama
+        Kepala Desa, menampung dan menyalurkan aspirasi
+        masyarakat, serta melakukan pengawasan kinerja
+        Kepala Desa sesuai ketentuan peraturan
+        perundang-undangan.
+      </p>
+
+    </div>
+  </div>
+</section>
+
+<!-- WILAYAH -->
+<section class="region panel" id="wilayah"
+  data-panel="wilayah">
+
+  <div class="panel-media"
+    style="background:var(--bg-region)"></div>
+
+  <div class="panel-content">
+
+    <div class="section-title">
+      <h2>Wilayah dan Data Penduduk</h2>
+      <p>Informasi umum Desa Sukadamai</p>
+    </div>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">🗺️</div>
+        <h3>Profil Wilayah</h3>
+        <p>Informasi luas wilayah dan batas administrasi desa.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">👨‍👩‍👧‍👦</div>
+        <h3>Statistik Penduduk</h3>
+        <p>Data jumlah penduduk dan kepala keluarga secara agregat.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🏘️</div>
+        <h3>Data RT dan RW</h3>
+        <p>Informasi pembagian wilayah administrasi desa.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section class="agenda panel" id="agenda"
+  data-panel="agenda">
+
+  <div class="panel-media"
+    style="background:var(--bg-agenda)"></div>
+
+  <div class="panel-content">
+
+    <div class="section-title">
+      <h2>Agenda dan Kegiatan</h2>
+      <p>Aktivitas BPD Desa Sukadamai</p>
+    </div>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <h3>Agenda BPD</h3>
+        <p>Jadwal rapat, musyawarah dan kegiatan kelembagaan.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📸</div>
+        <h3>Dokumentasi</h3>
+        <p>Foto dan dokumentasi kegiatan BPD.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📢</div>
+        <h3>Pengumuman</h3>
+        <p>Informasi dan berita untuk masyarakat.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAM -->
+<section class="program panel" id="program"
+  data-panel="program">
+
+  <div class="panel-media"
+    style="background:var(--bg-program)"></div>
+
+  <div class="panel-content">
+
+    <div class="section-title">
+      <h2>Program dan Pencapaian</h2>
+      <p>Perencanaan dan evaluasi program BPD</p>
+    </div>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <h3>Perencanaan Program</h3>
+        <p>Informasi rencana kerja dan prioritas program.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <h3>Pencapaian Program</h3>
+        <p>Dokumentasi hasil pelaksanaan program.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <h3>Evaluasi Program</h3>
+        <p>Informasi perkembangan dan evaluasi kegiatan.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ADMINISTRASI -->
+<section class="finance panel" id="administrasi"
+  data-panel="administrasi">
+
+  <div class="panel-media"
+    style="background:var(--bg-finance)"></div>
+
+  <div class="panel-content">
+
+    <div class="section-title">
+      <h2>Administrasi BPD</h2>
+      <p>Pengelolaan keuangan dan aset organisasi</p>
+    </div>
+
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">💰</div>
+        <h3>Kas Keuangan</h3>
+        <p>Administrasi pemasukan, pengeluaran dan laporan kas.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📦</div>
+        <h3>Aset Inventaris</h3>
+        <p>Daftar barang, kondisi dan riwayat inventaris BPD.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ASPIRASI -->
+<section class="aspiration">
+
+  <h2>Aspirasi Masyarakat</h2>
+
+  <p>
+    Bersama membangun komunikasi yang baik
+    antara masyarakat dan BPD Desa Sukadamai.
+  </p>
+
+  <p style="color:#64748b;font-size:13px;margin-top:10px">
+    Saluran aspirasi masyarakat akan tersedia
+    setelah fitur pengelolaan admin dibangun.
+  </p>
+
+</section>
+
+<!-- ADMIN -->
+<section class="admin">
+
+  <h2>Dashboard Pengurus BPD</h2>
+
+  <p>
+    Area administrasi khusus Ketua dan Sekretaris BPD.
+  </p>
+
+  <a href="#beranda" class="admin-btn">
+    Dashboard Segera Hadir
+  </a>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+  <h3>BPD DESA SUKADAMAI</h3>
+
+  <p>Badan Permusyawaratan Desa Sukadamai</p>
+
+  <p>
+    Bersama Masyarakat Membangun Desa
+  </p>
+
+  <p style="margin-top:18px">
+    © 2026 BPD Desa Sukadamai
+  </p>
+
+</footer>
+
+<script>
+function toggleMenu() {
+  document.getElementById("navigation")
+    .classList.toggle("active");
+}
+
+function closeMenu() {
+  document.getElementById("navigation")
+    .classList.remove("active");
+}
+</script>
+
+</body>
+</html>
