@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Admin BPD Sukadamai</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f3;
+  color: #26352d;
+}
+
+header {
+  background: #176b43;
+  color: white;
+  padding: 22px;
+}
+
+header h2 {
+  margin: 0 0 6px;
+}
+
+header p {
+  margin: 0;
+  opacity: .9;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px;
+}
+
+.welcome {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.welcome h3 {
+  margin-top: 0;
+  color: #176b43;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.menu {
+  display: block;
+  padding: 22px;
+  background: white;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #26352d;
+  border: 1px solid #e2e9e4;
+}
+
+.menu h3 {
+  color: #176b43;
+  margin: 0 0 9px;
+}
+
+.menu p {
+  margin: 0;
+  font-size: 14px;
+  color: #68766d;
+  line-height: 1.5;
+}
+
+.menu:hover {
+  border-color: #176b43;
+}
+
+.logout {
+  margin-top: 25px;
+  padding: 12px 20px;
+  background: #b83232;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+footer {
+  text-align: center;
+  color: #78847d;
+  padding: 25px;
+  font-size: 13px;
+}
+
+#status {
+  padding: 20px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="status">Memeriksa akses pengurus BPD...</div>
+
+<div id="dashboard" style="display:none;">
+
+<header>
+  <h2>Dashboard Pengurus BPD</h2>
+  <p>Desa Sukadamai</p>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h3>Selamat datang, <span id="namaPengurus"></span></h3>
+    <p>Jabatan: <strong id="jabatanPengurus"></strong></p>
+    <p>Silakan pilih menu administrasi yang ingin dikelola.</p>
+  </section>
+
+  <section class="grid">
+
+    <a href="#" class="menu">
+      <h3>🏘️ Wilayah & Penduduk</h3>
+      <p>Pengelolaan data wilayah dan statistik penduduk.</p>
+    </a>
+
+    <a href="#" class="menu">
+      <h3>📅 Agenda & Kegiatan</h3>
+      <p>Mengelola agenda dan dokumentasi kegiatan BPD.</p>
+    </a>
+
+    <a href="#" class="menu">
+      <h3>📋 Program BPD</h3>
+      <p>Mengelola perencanaan dan pencapaian program.</p>
+    </a>
+
+    <a href="#" class="menu">
+      <h3>💰 Kas Keuangan</h3>
+      <p>Mengelola pemasukan, pengeluaran, dan bukti transaksi.</p>
+    </a>
+
+    <a href="#" class="menu">
+      <h3>📦 Aset Inventaris</h3>
+      <p>Mengelola barang dan inventaris milik BPD.</p>
+    </a>
+
+    <a href="#" class="menu">
+      <h3>⚙️ Pengaturan Website</h3>
+      <p>Mengelola logo, foto, video, dan tampilan website.</p>
+    </a>
+
+  </section>
+
+  <button class="logout" id="logoutButton">
+    Keluar dari Dashboard
+  </button>
+
+</main>
+
+<footer>
+  Sistem Informasi BPD Desa Sukadamai
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+async function periksaAkses() {
+  const status = document.getElementById("status");
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  const user = sessionData.session.user;
+
+  const { data: profil, error } = await supabaseClient
+    .from("profiles")
+    .select("nama, jabatan, role")
+    .eq("id", user.id)
+    .single();
+
+  if (error || !profil ||
+      !["ketua", "sekretaris"].includes(profil.role)) {
+    await supabaseClient.auth.signOut();
+    window.location.replace("login.html");
+    return;
+  }
+
+  document.getElementById("namaPengurus").textContent =
+    profil.nama || "Pengurus BPD";
+
+  document.getElementById("jabatanPengurus").textContent =
+    profil.jabatan || profil.role;
+
+  status.style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+}
+
+document.getElementById("logoutButton").addEventListener("click", async function() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Gagal keluar: " + error.message);
+    return;
+  }
+
+  window.location.replace("login.html");
+});
+
+periksaAkses();
+</script>
+
+</body>
+</html>
