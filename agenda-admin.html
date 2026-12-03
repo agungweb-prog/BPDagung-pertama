@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda & Kegiatan BPD</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f3;
+  color: #26352d;
+}
+
+header {
+  background: #176b43;
+  color: white;
+  padding: 20px;
+}
+
+header h2 { margin: 0 0 6px; }
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin: 18px 0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+h3 { color: #176b43; }
+
+label {
+  display: block;
+  font-weight: bold;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 5px 3px 0 0;
+  font-size: 14px;
+}
+
+.simpan { background: #176b43; color: white; }
+.edit { background: #e6a32b; color: white; }
+.hapus { background: #b83232; color: white; }
+.kembali { background: #e5eee8; color: #176b43; }
+
+.item {
+  border: 1px solid #e5eae6;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+
+.item h4 { margin: 0 0 8px; color: #176b43; }
+
+.item img, .item video {
+  max-width: 100%;
+  max-height: 230px;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.status {
+  display: inline-block;
+  background: #edf6f0;
+  color: #176b43;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+#pesan { margin-top: 12px; font-size: 14px; }
+
+@media(max-width:600px) {
+  .container { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="statusAkses" style="padding:25px;text-align:center">
+Memeriksa akses pengurus...
+</div>
+
+<div id="aplikasi" style="display:none">
+
+<header>
+  <h2>Agenda & Kegiatan BPD</h2>
+  <p>Administrasi BPD Desa Sukadamai</p>
+</header>
+
+<main class="container">
+
+<button class="kembali" onclick="location.href='admin.html'">
+← Kembali ke Dashboard
+</button>
+
+<section class="card">
+  <h3 id="judulForm">Tambah Agenda / Kegiatan</h3>
+
+  <form id="formAgenda">
+
+    <label>Judul Kegiatan</label>
+    <input type="text" id="judul" required>
+
+    <label>Deskripsi Kegiatan</label>
+    <textarea id="deskripsi"></textarea>
+
+    <label>Lokasi Kegiatan</label>
+    <input type="text" id="lokasi">
+
+    <label>Tanggal Kegiatan</label>
+    <input type="date" id="tanggal" required>
+
+    <label>Foto Dokumentasi</label>
+    <input type="file" id="foto" accept="image/*">
+
+    <label>Video Dokumentasi</label>
+    <input type="file" id="video" accept="video/*">
+
+    <label>
+      <input type="checkbox" id="publikasi" style="width:auto">
+      Terbitkan di website publik
+    </label>
+
+    <p style="font-size:12px;color:#777">
+      Foto dan video akan disimpan di Supabase Storage.
+      Unggah foto atau video sesuai kebutuhan.
+    </p>
+
+    <button type="submit" class="simpan" id="tombolSimpan">
+      Simpan Agenda
+    </button>
+
+    <button type="button" class="kembali"
+      id="batalEdit" style="display:none">
+      Batal Edit
+    </button>
+
+  </form>
+
+  <div id="pesan"></div>
+</section>
+
+<section class="card">
+  <h3>Daftar Agenda & Kegiatan</h3>
+  <div id="daftarAgenda">Memuat data...</div>
+</section>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+"https://jysgegohlwrxnjdobwiw.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const BUCKET = "bpd-media";
+
+let daftarData = [];
+let idEdit = null;
+let fotoLama = null;
+let videoLama = null;
+
+function pesan(teks, sukses = false) {
+  const el = document.getElementById("pesan");
+  el.textContent = teks;
+  el.style.color = sukses ? "#176b43" : "#b83232";
+}
+
+async function periksaAkses() {
+  const { data: sesi, error: errorSesi } =
+    await supabaseClient.auth.getSession();
+
+  if (errorSesi || !sesi.session) {
+    location.replace("login.html");
+    return;
+  }
+
+  const { data: profil, error } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", sesi.session.user.id)
+    .single();
+
+  if (error || !profil ||
+      !["ketua", "sekretaris"].includes(profil.role)) {
+    await supabaseClient.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  document.getElementById("statusAkses").style.display = "none";
+  document.getElementById("aplikasi").style.display = "block";
+
+  await muatAgenda();
+}
+
+function buatUrl(path) {
+  if (!path) return null;
+
+  if (path.startsWith("http://") ||
+      path.startsWith("https://")) return path;
+
+  return supabaseClient.storage
+    .from(BUCKET)
+    .getPublicUrl(path).data.publicUrl;
+}
+
+async function uploadFile(file, jenis) {
+  if (!file) return null;
+
+  const namaAman = file.name.replace(/[^a-zA-Z0-9.-]/g, "");
+  const path = jenis + "/" + Date.now() + "_" + namaAman;
+
+  const { data, error } = await supabaseClient.storage
+    .from(BUCKET)
+    .upload(path, file, {
+      upsert: false,
+      contentType: file.type
+    });
+
+  if (error) throw error;
+
+  return data.path;
+}
+
+async function muatAgenda() {
+  const area = document.getElementById("daftarAgenda");
+
+  area.textContent = "Memuat data...";
+
+  const { data, error } = await supabaseClient
+    .from("agendas")
+    .select("*")
+    .order("tanggal", { ascending: false });
+
+  if (error) {
+    area.textContent = "Gagal membaca data: " + error.message;
+    return;
+  }
+
+  daftarData = data || [];
+
+  if (!daftarData.length) {
+    area.textContent = "Belum ada agenda atau kegiatan.";
+    return;
+  }
+
+  area.replaceChildren();
+
+  daftarData.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "item";
+
+    const judul = document.createElement("h4");
+    judul.textContent = item.judul;
+
+    const tanggal = document.createElement("p");
+    tanggal.textContent = "Tanggal: " + (item.tanggal || "-");
+
+    const lokasi = document.createElement("p");
+    lokasi.textContent = "Lokasi: " + (item.lokasi || "-");
+
+    const deskripsi = document.createElement("p");
+    deskripsi.textContent = item.deskripsi || "";
+
+    const status = document.createElement("span");
+    status.className = "status";
+    status.textContent = item.is_published ? "Sudah diterbitkan" : "Belum diterbitkan";
+
+    card.append(judul, tanggal, lokasi, deskripsi, status);
+
+    if (item.foto_url) {
+      const img = document.createElement("img");
+      img.src = buatUrl(item.foto_url);
+      img.alt = "Dokumentasi kegiatan";
+      card.appendChild(img);
+    }
+
+    if (item.video_url) {
+      const video = document.createElement("video");
+      video.src = buatUrl(item.video_url);
+      video.controls = true;
+      card.appendChild(video);
+    }
+
+    const tombolEdit = document.createElement("button");
+    tombolEdit.className = "edit";
+    tombolEdit.textContent = "Edit";
+    tombolEdit.addEventListener("click", () => editAgenda(item.id));
+
+    const tombolHapus = document.createElement("button");
+    tombolHapus.className = "hapus";
+    tombolHapus.textContent = "Hapus";
+    tombolHapus.addEventListener("click", () => hapusAgenda(item.id));
+
+    card.append(tombolEdit, tombolHapus);
+    area.appendChild(card);
+  });
+}
+
+document.getElementById("formAgenda")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const tombol = document.getElementById("tombolSimpan");
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+
+  try {
+    const foto = document.getElementById("foto").files[0];
+    const video = document.getElementById("video").files[0];
+
+    const fotoUrl = foto ? await uploadFile(foto, "foto") : fotoLama;
+    const videoUrl = video ? await uploadFile(video, "video") : videoLama;
+
+    const dataBaru = {
+      judul: document.getElementById("judul").value.trim(),
+      deskripsi: document.getElementById("deskripsi").value.trim(),
+      lokasi: document.getElementById("lokasi").value.trim(),
+      tanggal: document.getElementById("tanggal").value,
+      foto_url: fotoUrl,
+      video_url: videoUrl,
+      is_published: document.getElementById("publikasi").checked
+    };
+
+    if (!dataBaru.judul || !dataBaru.tanggal) {
+      throw new Error("Judul dan tanggal kegiatan wajib diisi.");
+    }
+
+    const hasil = idEdit
+      ? await supabaseClient.from("agendas").update(dataBaru).eq("id", idEdit)
+      : await supabaseClient.from("agendas").insert([dataBaru]);
+
+    if (hasil.error) throw hasil.error;
+
+    pesan("Agenda berhasil disimpan!", true);
+    resetForm();
+    await muatAgenda();
+
+  } catch (error) {
+    pesan("Gagal menyimpan: " + error.message);
+  }
+
+  tombol.disabled = false;
+  tombol.textContent = "Simpan Agenda";
+});
+
+function editAgenda(id) {
+  const item = daftarData.find(x => x.id === id);
+  if (!item) return;
+
+  idEdit = id;
+  fotoLama = item.foto_url;
+  videoLama = item.video_url;
+
+  document.getElementById("judul").value = item.judul || "";
+  document.getElementById("deskripsi").value = item.deskripsi || "";
+  document.getElementById("lokasi").value = item.lokasi || "";
+  document.getElementById("tanggal").value = item.tanggal || "";
+  document.getElementById("publikasi").checked = item.is_published;
+
+  document.getElementById("judulForm").textContent = "Edit Agenda";
+  document.getElementById("tombolSimpan").textContent = "Simpan Perubahan";
+  document.getElementById("batalEdit").style.display = "inline-block";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function hapusAgenda(id) {
+  const item = daftarData.find(x => x.id === id);
+  if (!item) return;
+
+  if (!confirm("Yakin ingin menghapus agenda " + item.judul + "?")) return;
+
+  const { error } = await supabaseClient
+    .from("agendas")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    pesan("Gagal menghapus: " + error.message);
+    return;
+  }
+
+  pesan("Agenda berhasil dihapus.", true);
+  await muatAgenda();
+}
+
+function resetForm() {
+  idEdit = null;
+  fotoLama = null;
+  videoLama = null;
+
+  document.getElementById("formAgenda").reset();
+  document.getElementById("judulForm").textContent = "Tambah Agenda / Kegiatan";
+  document.getElementById("tombolSimpan").textContent = "Simpan Agenda";
+  document.getElementById("batalEdit").style.display = "none";
+}
+
+document.getElementById("batalEdit")
+.addEventListener("click", resetForm);
+
+periksaAkses();
+</script>
+
+</body>
+</html>
