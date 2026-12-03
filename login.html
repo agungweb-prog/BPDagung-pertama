@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login Admin BPD Sukadamai</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #eef4f0;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 400px;
+  padding: 30px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.08);
+}
+
+h2 {
+  color: #176b43;
+  text-align: center;
+}
+
+p {
+  color: #666;
+  text-align: center;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #176b43;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#pesan {
+  font-size: 13px;
+  margin-top: 15px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+  <h2>ADMIN BPD</h2>
+  <p>Desa Sukadamai</p>
+
+  <form id="loginForm">
+    <input
+      type="email"
+      id="email"
+      placeholder="Email pengurus"
+      required
+    >
+
+    <input
+      type="password"
+      id="password"
+      placeholder="Password"
+      required
+    >
+
+    <button type="submit">Masuk Dashboard</button>
+  </form>
+
+  <div id="pesan"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const pesan = document.getElementById("pesan");
+  pesan.textContent = "Sedang memeriksa akun...";
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    pesan.textContent = "Login gagal: " + error.message;
+    return;
+  }
+
+  const { data: profil, error: profilError } = await supabaseClient
+    .from("profiles")
+    .select("nama, jabatan, role")
+    .eq("id", data.user.id)
+    .single();
+
+  if (profilError || !profil || !["ketua", "sekretaris"].includes(profil.role)) {
+    await supabaseClient.auth.signOut();
+    pesan.textContent = "Akun belum memiliki akses pengurus BPD.";
+    return;
+  }
+
+  pesan.textContent = "Login berhasil. Selamat datang, " + profil.nama + "!";
+
+  window.location.href = "admin.html";
+});
+</script>
+
+</body>
+</html>
