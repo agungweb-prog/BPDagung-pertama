@@ -297,7 +297,16 @@ async function muatAgenda() {
     judul.textContent = item.judul;
 
     const tanggal = document.createElement("p");
-    tanggal.textContent = "Tanggal: " + (item.tanggal || "-");
+    const tanggalIndonesia = item.tanggal
+    ? new Date(item.tanggal + "T00:00:00").toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+    })
+    : "-";
+
+tanggal.textContent = "Tanggal: " + tanggalIndonesia;
 
     const lokasi = document.createElement("p");
     lokasi.textContent = "Lokasi: " + (item.lokasi || "-");
