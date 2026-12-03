@@ -800,6 +800,38 @@ footer p {
   
 <script 
 src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  // Tes koneksi ke database
+  async function tesKoneksiSupabase() {
+    const { data, error } = await supabaseClient
+      .from("site_settings")
+      .select("setting_key")
+      .limit(1);
+
+    const status = document.createElement("div");
+    status.style.cssText =
+      "position:fixed;bottom:12px;left:12px;z-index:99999;padding:12px;background:#fff;border:1px solid #ccc;border-radius:8px;color:#222;font-size:13px;";
+
+    status.textContent = error
+      ? "Koneksi Supabase gagal: " + error.message
+      : "Koneksi Supabase berhasil!";
+
+    document.body.appendChild(status);
+    console.log("Hasil tes Supabase:", { data, error });
+  }
+
+  tesKoneksiSupabase();
+</script>
   
 <script>
 function toggleMenu() {
