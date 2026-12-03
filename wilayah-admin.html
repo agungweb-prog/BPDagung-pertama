@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengelolaan Wilayah BPD</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f3;
+  color: #26352d;
+}
+
+header {
+  background: #176b43;
+  color: white;
+  padding: 20px;
+}
+
+header h2 { margin: 0 0 6px; }
+header p { margin: 0; }
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+h3 { color: #176b43; }
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 14px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+button {
+  padding: 11px 16px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 4px;
+  font-size: 14px;
+}
+
+.simpan {
+  background: #176b43;
+  color: white;
+}
+
+.edit {
+  background: #e6a32b;
+  color: white;
+}
+
+.hapus {
+  background: #b83232;
+  color: white;
+}
+
+.kembali {
+  background: #e5eee8;
+  color: #176b43;
+}
+
+.statistik {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.stat {
+  background: #edf6f0;
+  padding: 18px;
+  border-radius: 10px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: #176b43;
+  margin-top: 8px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+th {
+  background: #edf6f0;
+  color: #176b43;
+}
+
+#pesan {
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+@media(max-width:600px) {
+  .statistik { grid-template-columns: 1fr; }
+  .container { padding: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="status" style="padding:25px;text-align:center">
+Memeriksa akses pengurus...
+</div>
+
+<div id="aplikasi" style="display:none">
+
+<header>
+  <h2>Wilayah & Data Penduduk</h2>
+  <p>Administrasi BPD Desa Sukadamai</p>
+</header>
+
+<main class="container">
+
+  <button class="kembali" onclick="location.href='admin.html'">
+    ← Kembali ke Dashboard
+  </button>
+
+  <section class="card">
+    <h3>Statistik Penduduk</h3>
+
+    <div class="statistik">
+      <div class="stat">
+        Total Wilayah
+        <strong id="totalWilayah">0</strong>
+      </div>
+
+      <div class="stat">
+        Total Penduduk
+        <strong id="totalPenduduk">0</strong>
+      </div>
+
+      <div class="stat">
+        Laki-laki
+        <strong id="totalLaki">0</strong>
+      </div>
+
+      <div class="stat">
+        Perempuan
+        <strong id="totalPerempuan">0</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3 id="judulForm">Tambah Data Wilayah</h3>
+
+    <form id="formWilayah">
+
+      <label>Nama Wilayah / Dusun</label>
+      <input type="text" id="namaWilayah"
+        placeholder="Contoh: RW 06 / Kampung Kuripan"
+        required>
+
+      <label>Jumlah Penduduk Laki-laki</label>
+      <input type="number" id="laki" min="0"
+        step="1" value="0" required>
+
+      <label>Jumlah Penduduk Perempuan</label>
+      <input type="number" id="perempuan" min="0"
+        step="1" value="0" required>
+
+      <label>Jumlah Kepala Keluarga (KK)</label>
+      <input type="number" id="kk" min="0"
+        step="1" value="0" required>
+
+      <button type="submit" class="simpan" id="tombolSimpan">
+        Simpan Data
+      </button>
+
+      <button type="button" class="kembali"
+        id="batalEdit" style="display:none">
+        Batal Edit
+      </button>
+
+    </form>
+
+    <div id="pesan"></div>
+  </section>
+
+  <section class="card">
+    <h3>Daftar Data Wilayah</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Wilayah</th>
+            <th>Laki-laki</th>
+            <th>Perempuan</th>
+            <th>Total</th>
+            <th>KK</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="daftarWilayah">
+          <tr>
+            <td colspan="7">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+  "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let dataWilayah = [];
+let idEdit = null;
+
+const angka = n => Number(n || 0).toLocaleString("id-ID");
+
+function tampilPesan(teks, berhasil = false) {
+  const pesan = document.getElementById("pesan");
+  pesan.textContent = teks;
+  pesan.style.color = berhasil ? "#176b43" : "#b83232";
+}
+
+async function periksaAkses() {
+  const { data: sesi, error: errorSesi } =
+    await supabaseClient.auth.getSession();
+
+  if (errorSesi || !sesi.session) {
+    location.replace("login.html");
+    return;
+  }
+
+  const { data: profil, error } = await supabaseClient
+    .from("profiles")
+    .select("nama, jabatan, role")
+    .eq("id", sesi.session.user.id)
+    .single();
+
+  if (error || !profil ||
+      !["ketua", "sekretaris"].includes(profil.role)) {
+    await supabaseClient.auth.signOut();
+    location.replace("login.html");
+    return;
+  }
+
+  document.getElementById("status").style.display = "none";
+  document.getElementById("aplikasi").style.display = "block";
+
+  await muatWilayah();
+}
+
+async function muatWilayah() {
+  const tabel = document.getElementById("daftarWilayah");
+
+  tabel.innerHTML =
+    '<tr><td colspan="7">Memuat data...</td></tr>';
+
+  const { data, error } = await supabaseClient
+    .from("wilayah_stats")
+    .select("*")
+    .order("nama_wilayah", { ascending: true });
+
+  if (error) {
+    tabel.innerHTML =
+      '<tr><td colspan="7">Gagal memuat data.</td></tr>';
+    tampilPesan("Gagal membaca data: " + error.message);
+    return;
+  }
+
+  dataWilayah = data || [];
+
+  let laki = 0;
+  let perempuan = 0;
+  let kk = 0;
+
+  if (dataWilayah.length === 0) {
+    tabel.innerHTML =
+      '<tr><td colspan="7">Belum ada data wilayah.</td></tr>';
+  } else {
+    tabel.innerHTML = "";
+
+    dataWilayah.forEach((item, index) => {
+      const jumlahLaki = Number(item.jumlah_laki_laki || 0);
+      const jumlahPerempuan = Number(item.jumlah_perempuan || 0);
+      const jumlahKK = Number(item.jumlah_kk || 0);
+
+      laki += jumlahLaki;
+      perempuan += jumlahPerempuan;
+      kk += jumlahKK;
+
+      const baris = document.createElement("tr");
+
+      const kolom = [
+        index + 1,
+        item.nama_wilayah,
+        angka(jumlahLaki),
+        angka(jumlahPerempuan),
+        angka(jumlahLaki + jumlahPerempuan),
+        angka(jumlahKK)
+      ];
+
+      kolom.forEach(nilai => {
+        const td = document.createElement("td");
+        td.textContent = nilai;
+        baris.appendChild(td);
+      });
+
+      const aksi = document.createElement("td");
+
+      const tombolEdit = document.createElement("button");
+      tombolEdit.textContent = "Edit";
+      tombolEdit.className = "edit";
+      tombolEdit.addEventListener("click", () => editWilayah(item.id));
+
+      const tombolHapus = document.createElement("button");
+      tombolHapus.textContent = "Hapus";
+      tombolHapus.className = "hapus";
+      tombolHapus.addEventListener("click", () => hapusWilayah(item.id));
+
+      aksi.append(tombolEdit, tombolHapus);
+      baris.appendChild(aksi);
+      tabel.appendChild(baris);
+    });
+  }
+
+  document.getElementById("totalWilayah").textContent =
+    angka(dataWilayah.length);
+
+  document.getElementById("totalLaki").textContent = angka(laki);
+  document.getElementById("totalPerempuan").textContent = angka(perempuan);
+  document.getElementById("totalPenduduk").textContent =
+    angka(laki + perempuan);
+}
+
+document.getElementById("formWilayah")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const tombol = document.getElementById("tombolSimpan");
+  tombol.disabled = true;
+  tombol.textContent = "Menyimpan...";
+
+  const nama = document.getElementById("namaWilayah").value.trim();
+  const jumlahLaki = Number(document.getElementById("laki").value);
+  const jumlahPerempuan = Number(document.getElementById("perempuan").value);
+  const jumlahKK = Number(document.getElementById("kk").value);
+
+  if (!nama || jumlahLaki < 0 ||
+      jumlahPerempuan < 0 || jumlahKK < 0) {
+    tampilPesan("Periksa kembali data yang dimasukkan.");
+    tombol.disabled = false;
+    tombol.textContent = "Simpan Data";
+    return;
+  }
+
+  const dataBaru = {
+    nama_wilayah: nama,
+    jumlah_laki_laki: jumlahLaki,
+    jumlah_perempuan: jumlahPerempuan,
+    jumlah_kk: jumlahKK
+  };
+
+  let hasil;
+
+  if (idEdit) {
+    hasil = await supabaseClient
+      .from("wilayah_stats")
+      .update(dataBaru)
+      .eq("id", idEdit);
+  } else {
+    hasil = await supabaseClient
+      .from("wilayah_stats")
+      .insert([dataBaru]);
+  }
+
+  if (hasil.error) {
+    tampilPesan("Gagal menyimpan: " + hasil.error.message);
+  } else {
+    tampilPesan("Data wilayah berhasil disimpan!", true);
+    resetForm();
+    await muatWilayah();
+  }
+
+  tombol.disabled = false;
+  tombol.textContent = "Simpan Data";
+});
+
+function editWilayah(id) {
+  const item = dataWilayah.find(x => x.id === id);
+  if (!item) return;
+
+  idEdit = id;
+
+  document.getElementById("namaWilayah").value = item.nama_wilayah;
+  document.getElementById("laki").value = item.jumlah_laki_laki;
+  document.getElementById("perempuan").value = item.jumlah_perempuan;
+  document.getElementById("kk").value = item.jumlah_kk;
+
+  document.getElementById("judulForm").textContent = "Edit Data Wilayah";
+  document.getElementById("tombolSimpan").textContent = "Simpan Perubahan";
+  document.getElementById("batalEdit").style.display = "inline-block";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function hapusWilayah(id) {
+  const item = dataWilayah.find(x => x.id === id);
+  if (!item) return;
+
+  if (!confirm("Yakin ingin menghapus data " + item.nama_wilayah + "?")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("wilayah_stats")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    tampilPesan("Gagal menghapus: " + error.message);
+    return;
+  }
+
+  tampilPesan("Data berhasil dihapus.", true);
+  await muatWilayah();
+}
+
+function resetForm() {
+  idEdit = null;
+  document.getElementById("formWilayah").reset();
+  document.getElementById("laki").value = 0;
+  document.getElementById("perempuan").value = 0;
+  document.getElementById("kk").value = 0;
+  document.getElementById("judulForm").textContent = "Tambah Data Wilayah";
+  document.getElementById("tombolSimpan").textContent = "Simpan Data";
+  document.getElementById("batalEdit").style.display = "none";
+}
+
+document.getElementById("batalEdit").addEventListener("click", resetForm);
+
+periksaAkses();
+</script>
+
+</body>
+</html>
