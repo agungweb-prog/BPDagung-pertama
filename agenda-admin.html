@@ -298,7 +298,7 @@ async function muatAgenda() {
 
     const tanggal = document.createElement("p");
     const tanggalIndonesia = item.tanggal
-    ? new Date(item.tanggal + "T00:00:00").toLocaleDateString("id-ID", {
+    ? new Date(item.tanggal).toLocaleDateString("id-ID", {
         day: "numeric",
         month: "long",
         year: "numeric",
