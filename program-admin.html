@@ -13,85 +13,136 @@
 body{
   margin:0;
   font-family:Arial,sans-serif;
-  background:#f2f6f3;
-  color:#24352b;
+  background:#f1f6f2;
+  color:#26382c;
 }
 header{
-  background:#176b42;
+  background:linear-gradient(120deg,#105b37,#23965b);
   color:white;
-  padding:22px;
+  padding:23px;
 }
 header h2{margin:0 0 7px}
-.container{max-width:1100px;margin:auto;padding:20px}
+.back{color:white;display:inline-block;margin-top:12px}
+.container{max-width:1150px;margin:auto;padding:20px}
 .panel{
   background:white;
   padding:20px;
+  border-radius:13px;
   margin-bottom:20px;
-  border-radius:12px;
-  box-shadow:0 3px 12px #0000000c;
+  box-shadow:0 3px 14px #0000000b;
 }
-h3{margin-top:0;color:#176b42}
+h3{color:#176b42;margin-top:0}
 input,textarea,select{
   width:100%;
-  padding:11px;
-  margin:6px 0 13px;
-  border:1px solid #ccd8d0;
-  border-radius:7px;
+  padding:12px;
+  margin:7px 0 14px;
+  border:1px solid #ccd9cf;
+  border-radius:8px;
   font-size:15px;
 }
+label{font-weight:bold;font-size:14px}
 button{
   border:0;
   border-radius:7px;
-  padding:10px 15px;
+  padding:11px 15px;
   cursor:pointer;
-  margin:3px;
-  color:white;
   background:#176b42;
+  color:white;
+  margin:3px;
 }
-button:hover{opacity:.88}
+button:disabled{opacity:.5;cursor:not-allowed}
 .btn-edit{background:#d18a16}
 .btn-delete{background:#c0392b}
-.btn-secondary{background:#64756b}
+.btn-gray{background:#68766d}
+.btn-blue{background:#287bb5}
 .grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-  gap:18px;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
 }
-.chart-box{height:300px;position:relative}
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:650px;
-}
-th,td{
-  padding:11px;
-  border-bottom:1px solid #e2e9e4;
-  text-align:left;
-}
-th{background:#eaf3ed}
-.table-wrap{overflow-x:auto}
-.progress-bg{
-  height:10px;
-  background:#e4ece6;
+.stat{
+  background:#edf6ef;
   border-radius:10px;
+  padding:17px;
+}
+.stat strong{
+  display:block;
+  font-size:27px;
+  color:#176b42;
+  margin-bottom:5px;
+}
+.stat span{font-size:13px;color:#64756a}
+.progress-bg{
+  height:13px;
+  background:#e4ece6;
+  border-radius:20px;
   overflow:hidden;
+  margin-top:8px;
 }
 .progress-fill{
   height:100%;
   background:#23965b;
+  border-radius:20px;
 }
+.result-box{
+  background:#edf7ef;
+  padding:15px;
+  border-radius:10px;
+  margin:5px 0 15px;
+}
+.result-number{
+  font-size:30px;
+  font-weight:bold;
+  color:#176b42;
+}
+.chart-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.chart-card{
+  border:1px solid #e4ebe5;
+  border-radius:11px;
+  padding:15px;
+  min-width:0;
+}
+.chart-card h4{margin:0 0 15px;color:#176b42}
+.chart-box{height:280px;position:relative}
+.chart-wide{grid-column:1/-1}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+}
+th,td{
+  text-align:left;
+  padding:12px;
+  border-bottom:1px solid #e6ece7;
+  font-size:14px;
+}
+th{background:#edf5ef}
 .status{
   display:inline-block;
   padding:5px 9px;
+  background:#eaf4ed;
   border-radius:20px;
-  background:#e8f3eb;
   font-size:12px;
 }
 #pesan{font-weight:bold}
-.back{display:inline-block;color:white;margin-top:12px}
-@media(max-width:600px){
+.preview{
+  max-width:120px;
+  max-height:85px;
+  border-radius:7px;
+  display:none;
+  margin:5px 0 12px;
+}
+@media(max-width:650px){
   .container{padding:12px}
   .panel{padding:14px}
+  .chart-grid{grid-template-columns:1fr}
+  .chart-wide{grid-column:auto}
+  .chart-box{height:250px}
 }
 </style>
 </head>
@@ -100,30 +151,47 @@ th{background:#eaf3ed}
 
 <header>
   <h2>PROGRAM ADMIN BPD</h2>
-  <div>BPD Desa Sukadamai</div>
+  <div>Sistem Informasi BPD Desa Sukadamai</div>
   <a class="back" href="admin.html">← Kembali ke Dashboard</a>
 </header>
 
 <div class="container">
 
-  <div class="panel">
-    <h3>Form Program Desa</h3>
+  <!-- FORM PROGRAM -->
+  <section class="panel">
+    <h3>Form Pengelolaan Program</h3>
 
     <form id="formProgram">
       <input type="hidden" id="programId">
 
       <label>Nama Program</label>
-      <input id="nama" required placeholder="Nama program">
+      <input id="nama" required
+        placeholder="Contoh: Pembangunan Infrastruktur">
 
       <label>Deskripsi Program</label>
-      <textarea id="deskripsi" rows="3" placeholder="Deskripsi program"></textarea>
+      <textarea id="deskripsi" rows="3"
+        placeholder="Jelaskan kegiatan program"></textarea>
 
       <label>Target Program</label>
-      <input id="target" placeholder="Contoh: 100 rumah tangga">
+      <input id="target" type="number" min="1" step="1"
+        required placeholder="Contoh: 10">
 
-      <label>Progres (%)</label>
-      <input id="progres" type="number" min="0" max="100"
-             value="0" required>
+      <label>Program Berjalan</label>
+      <input id="jumlahBerjalan" type="number"
+        min="0" step="1" value="0" required
+        placeholder="Contoh: 5">
+
+      <label>Progres Otomatis (%)</label>
+      <div class="result-box">
+        <div class="result-number" id="hasilProgres">0%</div>
+        <div class="progress-bg">
+          <div class="progress-fill" id="barProgres"
+            style="width:0%"></div>
+        </div>
+        <small id="rumusProgres">
+          Isi target dan program berjalan untuk menghitung progres.
+        </small>
+      </div>
 
       <label>Status Program</label>
       <select id="status">
@@ -134,39 +202,107 @@ th{background:#eaf3ed}
 
       <label>Foto Program (opsional)</label>
       <input id="foto" type="file" accept="image/*">
+      <img id="previewFoto" class="preview" alt="Preview foto">
 
-      <button type="submit" id="tombolSimpan">Simpan Program</button>
-      <button type="button" class="btn-secondary"
-              onclick="resetForm()">Bersihkan Form</button>
+      <button type="submit" id="tombolSimpan">
+        Simpan Program
+      </button>
+      <button type="button" class="btn-gray" onclick="resetForm()">
+        Bersihkan Form
+      </button>
     </form>
 
     <p id="pesan"></p>
-  </div>
+  </section>
 
-  <div class="grid">
-    <div class="panel">
-      <h3>Grafik Progres Program</h3>
-      <div class="chart-box">
-        <canvas id="grafikProgres"></canvas>
+  <!-- ANALISIS TERPADU -->
+  <section class="panel">
+    <h3>Pusat Analisis Program BPD</h3>
+    <p style="color:#68766d;font-size:13px">
+      Ringkasan, grafik, kurva, diagram, dan tabel program desa.
+    </p>
+
+    <div class="grid" style="margin-bottom:20px">
+      <div class="stat">
+        <strong id="totalProgram">0</strong>
+        <span>Total Program</span>
+      </div>
+      <div class="stat">
+        <strong id="jumlahDirencanakan">0</strong>
+        <span>Direncanakan</span>
+      </div>
+      <div class="stat">
+        <strong id="jumlahBerjalan">0</strong>
+        <span>Program Berjalan</span>
+      </div>
+      <div class="stat">
+        <strong id="jumlahSelesai">0</strong>
+        <span>Program Selesai</span>
+      </div>
+      <div class="stat">
+        <strong id="rataProgres">0%</strong>
+        <span>Rata-rata Progres</span>
       </div>
     </div>
 
-    <div class="panel">
-      <h3>Diagram Status Program</h3>
-      <div class="chart-box">
-        <canvas id="grafikStatus"></canvas>
-      </div>
-    </div>
-  </div>
+    <div class="chart-grid">
 
-  <div class="panel">
-    <h3>Tabel Data Program</h3>
+      <div class="chart-card">
+        <h4>Grafik Batang Progres</h4>
+        <div class="chart-box">
+          <canvas id="grafikBatang"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h4>Diagram Status Program</h4>
+        <div class="chart-box">
+          <canvas id="grafikStatus"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card chart-wide">
+        <h4>Kurva Perbandingan Progres Program</h4>
+        <div class="chart-box">
+          <canvas id="grafikKurva"></canvas>
+        </div>
+        <small style="color:#68766d">
+          Kurva ini membandingkan progres program saat ini.
+          Belum menunjukkan riwayat perkembangan dari waktu ke waktu.
+        </small>
+      </div>
+
+    </div>
+
+    <h3 style="margin-top:25px">Tabel Ringkasan Program</h3>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>Nama Program</th>
             <th>Target</th>
+            <th>Berjalan</th>
+            <th>Progres</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tabelAnalisis">
+          <tr><td colspan="5">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- DAFTAR PROGRAM -->
+  <section class="panel">
+    <h3>Daftar dan Pengelolaan Program</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Program</th>
+            <th>Target</th>
+            <th>Berjalan</th>
             <th>Progres</th>
             <th>Status</th>
             <th>Publikasi</th>
@@ -174,17 +310,20 @@ th{background:#eaf3ed}
           </tr>
         </thead>
         <tbody id="daftarProgram">
-          <tr><td colspan="6">Memuat data...</td></tr>
+          <tr><td colspan="7">Memuat data...</td></tr>
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 
 </div>
 
 <script>
-const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+const SUPABASE_URL =
+  "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -192,15 +331,63 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let dataProgram = [];
-let chartProgres = null;
+let chartBatang = null;
 let chartStatus = null;
+let chartKurva = null;
 
-const pesan = document.getElementById("pesan");
+const el = id => document.getElementById(id);
 
-function tampilPesan(teks, warna="#176b42"){
-  pesan.textContent = teks;
-  pesan.style.color = warna;
+function tampilPesan(teks,warna="#176b42"){
+  el("pesan").textContent = teks;
+  el("pesan").style.color = warna;
 }
+
+function aman(nilai){
+  return String(nilai ?? "").replace(/[&<>"']/g,huruf=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[huruf]);
+}
+
+function hitungProgres(){
+  const target = Number(el("target").value);
+  const berjalan = Number(el("jumlahBerjalan").value);
+
+  let hasil = 0;
+
+  if(Number.isFinite(target) &&
+     Number.isFinite(berjalan) &&
+     target > 0 && berjalan >= 0){
+    hasil = Math.min(100,(berjalan/target)*100);
+  }
+
+  const angka = Number(hasil.toFixed(2));
+
+  el("hasilProgres").textContent = angka + "%";
+  el("barProgres").style.width = angka + "%";
+
+  if(target > 0 && berjalan > target){
+    el("rumusProgres").textContent =
+      "Jumlah berjalan tidak boleh melebihi target.";
+    el("rumusProgres").style.color = "#c0392b";
+  }else if(target > 0){
+    el("rumusProgres").textContent =
+      berjalan + " ÷ " + target + " × 100 = " + angka + "%";
+    el("rumusProgres").style.color = "#176b42";
+  }else{
+    el("rumusProgres").textContent =
+      "Isi target lebih dahulu.";
+    el("rumusProgres").style.color = "#68766d";
+  }
+
+  return angka;
+}
+
+el("target").addEventListener("input",hitungProgres);
+el("jumlahBerjalan").addEventListener("input",hitungProgres);
 
 async function periksaAkses(){
   const {data:{session},error} =
@@ -220,7 +407,7 @@ async function periksaAkses(){
 
   if(profilError || !profil ||
      !["ketua","sekretaris"].includes(profil.role)){
-    alert("Akses hanya untuk pengurus BPD.");
+    alert("Akses hanya untuk Ketua dan Sekretaris BPD.");
     await supabaseClient.auth.signOut();
     window.location.href = "login.html";
     return false;
@@ -230,60 +417,70 @@ async function periksaAkses(){
 }
 
 function resetForm(){
-  document.getElementById("formProgram").reset();
-  document.getElementById("programId").value = "";
-  document.getElementById("progres").value = 0;
-  document.getElementById("tombolSimpan").textContent =
-    "Simpan Program";
-  document.getElementById("foto").value = "";
+  el("formProgram").reset();
+  el("programId").value = "";
+  el("jumlahBerjalan").value = 0;
+  el("hasilProgres").textContent = "0%";
+  el("barProgres").style.width = "0%";
+  el("rumusProgres").textContent =
+    "Isi target dan program berjalan untuk menghitung progres.";
+  el("tombolSimpan").textContent = "Simpan Program";
+  el("previewFoto").style.display = "none";
+  el("foto").value = "";
 }
+
+el("foto").addEventListener("change",function(){
+  const file = this.files[0];
+  if(!file){
+    el("previewFoto").style.display = "none";
+    return;
+  }
+  el("previewFoto").src = URL.createObjectURL(file);
+  el("previewFoto").style.display = "block";
+});
 
 async function muatProgram(){
   const {data,error} = await supabaseClient
     .from("programs")
-    .select("id,nama_program,deskripsi,target,progres,status,foto_url,is_published")
+    .select("id,nama_program,deskripsi,target,jumlah_berjalan,progres,status,foto_url,is_published")
     .order("nama_program",{ascending:true});
 
   if(error){
-    tampilPesan("Gagal memuat program: " + error.message,"#c0392b");
+    tampilPesan("Gagal memuat data: " + error.message,"#c0392b");
     return;
   }
 
   dataProgram = data || [];
   tampilkanTabel();
-  tampilkanGrafik();
+  tampilkanAnalisis();
 }
 
 function tampilkanTabel(){
-  const tbody = document.getElementById("daftarProgram");
+  const tbody = el("daftarProgram");
 
-  if(dataProgram.length === 0){
+  if(dataProgram.length===0){
     tbody.innerHTML =
-      '<tr><td colspan="6">Belum ada data program.</td></tr>';
+      '<tr><td colspan="7">Belum ada program.</td></tr>';
     return;
   }
 
   tbody.innerHTML = dataProgram.map(item=>{
-    const progres = Math.max(0,Math.min(100,Number(item.progres)||0));
+    const p = Number(item.progres)||0;
 
     return `
       <tr>
         <td>${aman(item.nama_program)}</td>
-        <td>${aman(item.target || "-")}</td>
-        <td>
-          ${progres}%
-          <div class="progress-bg">
-            <div class="progress-fill" style="width:${progres}%"></div>
-          </div>
-        </td>
-        <td><span class="status">${aman(item.status || "-")}</span></td>
+        <td>${aman(item.target)}</td>
+        <td>${Number(item.jumlah_berjalan)||0}</td>
+        <td>${p}%</td>
+        <td><span class="status">${aman(item.status)}</span></td>
         <td>${item.is_published ? "Tayang" : "Draft"}</td>
         <td>
           <button class="btn-edit"
             onclick="editProgram('${item.id}')">Edit</button>
           <button class="btn-delete"
             onclick="hapusProgram('${item.id}')">Hapus</button>
-          <button class="btn-secondary"
+          <button class="btn-blue"
             onclick="ubahPublikasi('${item.id}',${!item.is_published})">
             ${item.is_published ? "Jadikan Draft" : "Terbitkan"}
           </button>
@@ -293,100 +490,156 @@ function tampilkanTabel(){
   }).join("");
 }
 
-function aman(nilai){
-  return String(nilai ?? "").replace(/[&<>"']/g, huruf=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[huruf]);
+function tampilkanAnalisis(){
+  const total = dataProgram.length;
+
+  const direncanakan = dataProgram.filter(
+    p=>p.status==="Direncanakan"
+  ).length;
+
+  const berjalan = dataProgram.filter(
+    p=>p.status==="Berjalan"
+  ).length;
+
+  const selesai = dataProgram.filter(
+    p=>p.status==="Selesai"
+  ).length;
+
+  const rata = total
+    ? dataProgram.reduce((sum,p)=>sum+(Number(p.progres)||0),0)/total
+    : 0;
+
+  el("totalProgram").textContent = total;
+  el("jumlahDirencanakan").textContent = direncanakan;
+  el("jumlahBerjalan").textContent = berjalan;
+  el("jumlahSelesai").textContent = selesai;
+  el("rataProgres").textContent = rata.toFixed(1)+"%";
+
+  const tbody = el("tabelAnalisis");
+
+  if(total===0){
+    tbody.innerHTML =
+      '<tr><td colspan="5">Belum ada data program.</td></tr>';
+  }else{
+    tbody.innerHTML = dataProgram.map(p=>`
+      <tr>
+        <td>${aman(p.nama_program)}</td>
+        <td>${aman(p.target)}</td>
+        <td>${Number(p.jumlah_berjalan)||0}</td>
+        <td>
+          ${Number(p.progres)||0}%
+          <div class="progress-bg">
+            <div class="progress-fill"
+              style="width:${Math.max(0,Math.min(100,Number(p.progres)||0))}%">
+            </div>
+          </div>
+        </td>
+        <td>${aman(p.status)}</td>
+      </tr>
+    `).join("");
+  }
+
+  buatGrafik();
 }
 
-function tampilkanGrafik(){
-  const nama = dataProgram.map(p=>p.nama_program);
-  const nilai = dataProgram.map(p=>
-    Math.max(0,Math.min(100,Number(p.progres)||0))
-  );
+function buatGrafik(){
+  const labels = dataProgram.map(p=>p.nama_program);
+  const nilai = dataProgram.map(p=>Number(p.progres)||0);
 
-  const status = ["Direncanakan","Berjalan","Selesai"];
-  const jumlah = status.map(s=>
-    dataProgram.filter(p=>p.status===s).length
-  );
-
-  if(chartProgres) chartProgres.destroy();
+  if(chartBatang) chartBatang.destroy();
   if(chartStatus) chartStatus.destroy();
+  if(chartKurva) chartKurva.destroy();
 
-  chartProgres = new Chart(
-    document.getElementById("grafikProgres"),
-    {
-      type:"bar",
-      data:{
-        labels:nama,
-        datasets:[{
-          label:"Progres (%)",
-          data:nilai,
-          backgroundColor:"#23965b"
-        }]
-      },
-      options:{
-        responsive:true,
-        maintainAspectRatio:false,
-        scales:{
-          y:{beginAtZero:true,max:100}
-        }
-      }
+  chartBatang = new Chart(el("grafikBatang"),{
+    type:"bar",
+    data:{
+      labels,
+      datasets:[{
+        label:"Progres (%)",
+        data:nilai,
+        backgroundColor:"#23965b",
+        borderRadius:6
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      scales:{y:{beginAtZero:true,max:100}}
     }
-  );
+  });
 
-  chartStatus = new Chart(
-    document.getElementById("grafikStatus"),
-    {
-      type:"doughnut",
-      data:{
-        labels:status,
-        datasets:[{
-          data:jumlah,
-          backgroundColor:["#e5a63b","#2588bd","#23965b"]
-        }]
-      },
-      options:{
-        responsive:true,
-        maintainAspectRatio:false
-      }
+  chartStatus = new Chart(el("grafikStatus"),{
+    type:"doughnut",
+    data:{
+      labels:["Direncanakan","Berjalan","Selesai"],
+      datasets:[{
+        data:[
+          dataProgram.filter(p=>p.status==="Direncanakan").length,
+          dataProgram.filter(p=>p.status==="Berjalan").length,
+          dataProgram.filter(p=>p.status==="Selesai").length
+        ],
+        backgroundColor:["#e5a63b","#287bb5","#23965b"]
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false
     }
-  );
+  });
+
+  chartKurva = new Chart(el("grafikKurva"),{
+    type:"line",
+    data:{
+      labels,
+      datasets:[{
+        label:"Progres setiap program (%)",
+        data:nilai,
+        borderColor:"#23965b",
+        backgroundColor:"#23965b22",
+        fill:true,
+        tension:0.35
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      scales:{y:{beginAtZero:true,max:100}}
+    }
+  });
 }
 
-document.getElementById("formProgram")
-.addEventListener("submit",async function(e){
+el("formProgram").addEventListener("submit",async function(e){
   e.preventDefault();
 
-  const id = document.getElementById("programId").value;
-  const nama = document.getElementById("nama").value.trim();
-  const deskripsi = document.getElementById("deskripsi").value.trim();
-  const target = document.getElementById("target").value.trim();
-  const progres = Number(document.getElementById("progres").value);
-  const status = document.getElementById("status").value;
-  const file = document.getElementById("foto").files[0];
+  const id = el("programId").value;
+  const nama = el("nama").value.trim();
+  const deskripsi = el("deskripsi").value.trim();
+  const target = Number(el("target").value);
+  const jumlahBerjalan = Number(el("jumlahBerjalan").value);
+  const progres = hitungProgres();
+  const status = el("status").value;
+  const file = el("foto").files[0];
 
-  if(!nama || !Number.isFinite(progres) ||
-     progres<0 || progres>100){
-    tampilPesan("Periksa nama program dan progres 0–100%.","#c0392b");
+  if(!nama || !Number.isInteger(target) || target<=0 ||
+     !Number.isInteger(jumlahBerjalan) ||
+     jumlahBerjalan<0 || jumlahBerjalan>target){
+    tampilPesan(
+      "Periksa kembali target dan program berjalan.",
+      "#c0392b"
+    );
     return;
   }
 
-  const tombol = document.getElementById("tombolSimpan");
+  const tombol = el("tombolSimpan");
   tombol.disabled = true;
-  tampilPesan("Sedang menyimpan...");
+  tampilPesan("Sedang menyimpan program...");
 
   try{
-    let foto_url = null;
+    const lama = id
+      ? dataProgram.find(p=>String(p.id)===String(id))
+      : null;
 
-    if(id){
-      const lama = dataProgram.find(p=>String(p.id)===String(id));
-      foto_url = lama?.foto_url || null;
-    }
+    let foto_url = lama?.foto_url || null;
 
     if(file){
       const ekstensi = file.name.split(".").pop();
@@ -404,7 +657,8 @@ document.getElementById("formProgram")
     const data = {
       nama_program:nama,
       deskripsi:deskripsi,
-      target:target,
+      target:String(target),
+      jumlah_berjalan:jumlahBerjalan,
       progres:progres,
       status:status
     };
@@ -432,7 +686,7 @@ document.getElementById("formProgram")
     await muatProgram();
 
   }catch(error){
-    tampilPesan("Gagal menyimpan: " + error.message,"#c0392b");
+    tampilPesan("Gagal menyimpan: "+error.message,"#c0392b");
   }finally{
     tombol.disabled = false;
   }
@@ -442,16 +696,17 @@ function editProgram(id){
   const item = dataProgram.find(p=>String(p.id)===String(id));
   if(!item) return;
 
-  document.getElementById("programId").value = item.id;
-  document.getElementById("nama").value = item.nama_program || "";
-  document.getElementById("deskripsi").value = item.deskripsi || "";
-  document.getElementById("target").value = item.target || "";
-  document.getElementById("progres").value = item.progres || 0;
-  document.getElementById("status").value = item.status || "Direncanakan";
-  document.getElementById("foto").value = "";
+  el("programId").value = item.id;
+  el("nama").value = item.nama_program || "";
+  el("deskripsi").value = item.deskripsi || "";
+  el("target").value = item.target || "";
+  el("jumlahBerjalan").value = item.jumlah_berjalan || 0;
+  el("status").value = item.status || "Direncanakan";
+  el("foto").value = "";
 
-  document.getElementById("tombolSimpan").textContent =
-    "Perbarui Program";
+  hitungProgres();
+
+  el("tombolSimpan").textContent = "Perbarui Program";
 
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -465,7 +720,7 @@ async function hapusProgram(id){
     .eq("id",id);
 
   if(error){
-    tampilPesan("Gagal menghapus: " + error.message,"#c0392b");
+    tampilPesan("Gagal menghapus: "+error.message,"#c0392b");
     return;
   }
 
@@ -480,11 +735,14 @@ async function ubahPublikasi(id,nilai){
     .eq("id",id);
 
   if(error){
-    tampilPesan("Gagal mengubah publikasi: " + error.message,"#c0392b");
+    tampilPesan("Gagal mengubah publikasi: "+error.message,"#c0392b");
     return;
   }
 
-  tampilPesan(nilai ? "Program berhasil diterbitkan." : "Program dijadikan draft.");
+  tampilPesan(
+    nilai ? "Program berhasil diterbitkan." : "Program dijadikan draft."
+  );
+
   await muatProgram();
 }
 
