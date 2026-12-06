@@ -819,6 +819,95 @@ src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   tesKoneksiSupabase();
 </script>
+  <script>
+// Menampilkan agenda yang sudah dipublikasikan
+async function tampilkanAgendaPublik() {
+  const wadah = document.getElementById("daftar-agenda-publik");
+
+  if (!wadah) return;
+
+  const { data, error } = await supabaseClient
+    .from("agendas")
+    .select("judul, deskripsi, lokasi, tanggal, foto_url, video_url")
+    .eq("is_published", true)
+    .order("tanggal", { ascending: false });
+
+  if (error) {
+    console.error("Gagal memuat agenda:", error);
+    wadah.innerHTML = `
+      <div class="card">
+        <h3>Agenda belum dapat dimuat</h3>
+        <p>Silakan coba kembali nanti.</p>
+      </div>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    wadah.innerHTML = `
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <h3>Belum Ada Agenda</h3>
+        <p>Informasi kegiatan BPD akan ditampilkan di sini.</p>
+      </div>`;
+    return;
+  }
+
+  wadah.innerHTML = "";
+
+  data.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const judul = document.createElement("h3");
+    judul.textContent = item.judul || "Kegiatan BPD";
+    card.appendChild(judul);
+
+    const tanggal = document.createElement("p");
+    tanggal.textContent = item.tanggal
+      ? "Tanggal: " + new Date(item.tanggal).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC"
+        })
+      : "Tanggal: -";
+    card.appendChild(tanggal);
+
+    const lokasi = document.createElement("p");
+    lokasi.textContent = "Lokasi: " + (item.lokasi || "-");
+    card.appendChild(lokasi);
+
+    const deskripsi = document.createElement("p");
+    deskripsi.textContent = item.deskripsi || "";
+    card.appendChild(deskripsi);
+
+    if (item.foto_url) {
+      const foto = document.createElement("img");
+      foto.src = item.foto_url.startsWith("http")
+        ? item.foto_url
+        : supabaseClient.storage.from("bpd-media").getPublicUrl(item.foto_url).data.publicUrl;
+      foto.alt = item.judul || "Foto kegiatan BPD";
+      foto.style.cssText = "width:100%;height:auto;border-radius:12px;margin-top:10px;";
+      card.appendChild(foto);
+    }
+
+    if (item.video_url) {
+      const video = document.createElement("video");
+      video.src = item.video_url.startsWith("http")
+        ? item.video_url
+        : supabaseClient.storage.from("bpd-media").getPublicUrl(item.video_url).data.publicUrl;
+      video.controls = true;
+      video.preload = "metadata";
+      video.style.cssText = "width:100%;border-radius:12px;margin-top:10px;";
+      card.appendChild(video);
+    }
+
+    wadah.appendChild(card);
+  });
+}
+
+tampilkanAgendaPublik();
+</script>
   
 <script>
 function toggleMenu() {
