@@ -1,535 +1,234 @@
+<!DOCTYPE html> <htm
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>BPD Desa Sukadamai | Sistem Informasi</title>
-
 <meta name="description" content="Website Informasi dan Administrasi BPD Desa Sukadamai">
-
 <style>
 :root {
-  --green: #14532d;
-  --green2: #16834a;
-  --light: #f4f8f5;
-  --white: #ffffff;
-  --text: #26352b;
-  --muted: #64748b;
-  --radius: 18px;
-
-  /* Background setiap panel bisa diganti secara terpisah */
-  --bg-home: linear-gradient(120deg,#14532d,#16834a);
-  --bg-profile: linear-gradient(120deg,#183e2b,#467b52);
-  --bg-region: linear-gradient(120deg,#244b3b,#659c75);
-  --bg-agenda: linear-gradient(120deg,#164e42,#398b71);
-  --bg-program: linear-gradient(120deg,#194a36,#43865b);
-  --bg-finance: linear-gradient(120deg,#234a35,#527b53);
+  --green:#14532d;
+  --green2:#16834a;
+  --light:#f4f8f5;
+  --white:#fff;
+  --text:#26352b;
+  --muted:#64748b;
+  --radius:18px;
+  --bg-home:linear-gradient(120deg,#14532d,#16834a);
+  --bg-profile:linear-gradient(120deg,#183e2b,#467b52);
+  --bg-region:linear-gradient(120deg,#244b3b,#659c75);
+  --bg-agenda:linear-gradient(120deg,#164e42,#398b71);
+  --bg-program:linear-gradient(120deg,#194a36,#43865b);
+  --bg-finance:linear-gradient(120deg,#234a35,#527b53);
 }
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+  line-height:1.6
 }
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: var(--light);
-  color: var(--text);
-  line-height: 1.6;
-}
-
-a {
-  text-decoration: none;
-}
-
+a{text-decoration:none}
 /* HEADER */
-
-header {
-  background: var(--green);
-  color: white;
-  padding: 15px 6%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 3px 15px #0002;
+header{
+  background:var(--green);
+  color:white;
+  padding:15px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  box-shadow:0 3px 15px #0002
 }
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:54px;height:54px;border-radius:12px;
+  background:white;color:var(--green);
+  display:flex;justify-content:center;align-items:center;
+  font-size:14px;font-weight:bold;
+  border:2px solid #d1fae5;flex-shrink:0;
+  overflow:hidden
 }
-
-.logo {
-  width: 54px;
-  height: 54px;
-  border-radius: 12px;
-  background: white;
-  color: var(--green);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 14px;
-  font-weight: bold;
-  border: 2px solid #d1fae5;
-  flex-shrink: 0;
+.logo img{width:100%;height:100%;object-fit:contain}
+.brand h2{font-size:19px;line-height:1.3}
+.brand p{color:#d1fae5;font-size:11px}
+nav{display:flex;align-items:center;gap:19px}
+nav a{color:white;font-size:13px;font-weight:600}
+nav a:hover{color:#bbf7d0}
+.menu-btn{
+  display:none;background:transparent;
+  border:1px solid #ffffff80;color:white;
+  border-radius:8px;padding:8px 12px;
+  font-size:22px;cursor:pointer
 }
-
-.brand h2 {
-  font-size: 19px;
-  line-height: 1.3;
+/* PANEL DAN MEDIA */
+.panel{position:relative;overflow:hidden;isolation:isolate}
+.panel-media{
+  position:absolute;inset:0;z-index:-2;
+  background-size:cover;background-position:center;
+  background-repeat:no-repeat
 }
-
-.brand p {
-  color: #d1fae5;
-  font-size: 11px;
+.panel-media video{
+  width:100%;height:100%;object-fit:cover;
+  position:absolute;inset:0
 }
-
-nav {
-  display: flex;
-  align-items: center;
-  gap: 19px;
+.panel::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.22));
+  z-index:-1;pointer-events:none
 }
-
-nav a {
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-nav a:hover {
-  color: #bbf7d0;
-}
-
-.menu-btn {
-  display: none;
-  background: transparent;
-  border: 1px solid #ffffff80;
-  color: white;
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 22px;
-  cursor: pointer;
-}
-
-/* PANEL BACKGROUND */
-
-.panel {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.panel-media {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-size: cover;
-  background-position: center;
-  transition: background 0.3s;
-}
-
-/* Video bisa ditempatkan pada panel yang sama */
-
-.panel-media video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  inset: 0;
-}
-
-.panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(0,0,0,.65),
-    rgba(0,0,0,.22)
-  );
-  z-index: -1;
-}
-
-.panel-content {
-  position: relative;
-  z-index: 1;
-}
-
+.panel-content{position:relative;z-index:1}
 /* BERANDA */
-
-.hero {
-  min-height: 490px;
-  background: var(--bg-home);
-  display: flex;
-  align-items: center;
-  padding: 65px 8%;
-  color: white;
+.hero{
+  min-height:490px;background:var(--bg-home);
+  display:flex;align-items:center;
+  padding:65px 8%;color:white
 }
-
-.hero .panel-content {
-  max-width: 700px;
+.hero .panel-content{max-width:700px}
+.hero-label{
+  display:inline-block;padding:7px 15px;
+  border:1px solid #ffffff80;border-radius:30px;
+  font-size:12px;margin-bottom:20px;background:#ffffff15
 }
-
-.hero-label {
-  display: inline-block;
-  padding: 7px 15px;
-  border: 1px solid #ffffff80;
-  border-radius: 30px;
-  font-size: 12px;
-  margin-bottom: 20px;
-  background: #ffffff15;
+.hero h1{
+  font-size:clamp(32px,5vw,52px);
+  line-height:1.2;margin-bottom:20px
 }
-
-.hero h1 {
-  font-size: clamp(32px,5vw,52px);
-  line-height: 1.2;
-  margin-bottom: 20px;
+.hero p{max-width:590px;font-size:16px;color:#ecfdf5}
+.btn{
+  display:inline-block;background:white;color:var(--green);
+  padding:12px 24px;border-radius:9px;
+  font-weight:bold;margin-top:25px;transition:.2s
 }
-
-.hero p {
-  max-width: 590px;
-  font-size: 16px;
-  color: #ecfdf5;
-}
-
-.btn {
-  display: inline-block;
-  background: white;
-  color: var(--green);
-  padding: 12px 24px;
-  border-radius: 9px;
-  font-weight: bold;
-  margin-top: 25px;
-  transition: .2s;
-}
-
-.btn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px #0003;
-}
-
+.btn:hover{transform:translateY(-3px);box-shadow:0 5px 15px #0003}
 /* SECTION UMUM */
-
-section.content-section {
-  padding: 65px 7%;
+section.content-section{padding:65px 7%}
+.section-title{text-align:center;margin-bottom:35px}
+.section-title h2{color:var(--green);font-size:29px;margin-bottom:8px}
+.section-title p{color:var(--muted);font-size:14px}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px
 }
-
-.section-title {
-  text-align: center;
-  margin-bottom: 35px;
+.card{
+  background:white;padding:25px;border-radius:var(--radius);
+  box-shadow:0 4px 18px #0000000b;
+  border:1px solid #e7eee8;transition:.25s;
+  color:var(--text)
 }
-
-.section-title h2 {
-  color: var(--green);
-  font-size: 29px;
-  margin-bottom: 8px;
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 25px #00000012}
+.card-icon{
+  width:50px;height:50px;border-radius:13px;
+  background:#e7f5eb;display:flex;align-items:center;
+  justify-content:center;font-size:25px;margin-bottom:15px
 }
-
-.section-title p {
-  color: var(--muted);
-  font-size: 14px;
+.card h3{color:var(--green);margin-bottom:8px;font-size:17px}
+.card p{color:var(--muted);font-size:13px;margin-top:5px}
+.card img,.card video{
+  width:100%;height:auto;border-radius:12px;
+  margin-top:12px;display:block
 }
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(220px,1fr)
-  );
-  gap: 20px;
+.info-note{
+  text-align:center;color:#eaffef;
+  font-size:13px;margin-top:18px
 }
-
-.card {
-  background: white;
-  padding: 25px;
-  border-radius: var(--radius);
-  box-shadow: 0 4px 18px #0000000b;
-  border: 1px solid #e7eee8;
-  transition: .25s;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px #00000012;
-}
-
-.card-icon {
-  width: 50px;
-  height: 50px;
-  border-radius: 13px;
-  background: #e7f5eb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 25px;
-  margin-bottom: 15px;
-}
-
-.card h3 {
-  color: var(--green);
-  margin-bottom: 8px;
-  font-size: 17px;
-}
-
-.card p {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 /* PROFIL */
-
-.profile {
-  background: var(--bg-profile);
-  padding: 65px 7%;
-  color: white;
+.profile{background:var(--bg-profile);padding:65px 7%;color:white}
+.profile .section-title h2,.profile .section-title p{color:white}
+.profile-box{
+  max-width:850px;margin:auto;background:#ffffffed;
+  color:var(--text);border-radius:var(--radius);
+  padding:35px;text-align:center
 }
-
-.profile .section-title h2,
-.profile .section-title p {
-  color: white;
-}
-
-.profile-box {
-  max-width: 850px;
-  margin: auto;
-  background: #ffffffed;
-  color: var(--text);
-  border-radius: var(--radius);
-  padding: 35px;
-  text-align: center;
-}
-
-.profile-box h3 {
-  color: var(--green);
-  margin-bottom: 15px;
-}
-
+.profile-box h3{color:var(--green);margin-bottom:15px}
 /* WILAYAH */
-
-.region {
-  background: var(--bg-region);
-  padding: 65px 7%;
-  color: white;
-}
-
-.region .section-title h2,
-.region .section-title p {
-  color: white;
-}
-
-.region .card {
-  color: var(--text);
-}
-
+.region{background:var(--bg-region);padding:65px 7%;color:white}
+.region .section-title h2,.region .section-title p{color:white}
 /* AGENDA */
-
-.agenda {
-  background: var(--bg-agenda);
-  padding: 65px 7%;
-  color: white;
-}
-
-.agenda .section-title h2,
-.agenda .section-title p {
-  color: white;
-}
-
+.agenda{background:var(--bg-agenda);padding:65px 7%;color:white}
+.agenda .section-title h2,.agenda .section-title p{color:white}
 /* PROGRAM */
-
-.program {
-  background: var(--bg-program);
-  padding: 65px 7%;
-  color: white;
+.program{background:var(--bg-program);padding:65px 7%;color:white}
+.program .section-title h2,.program .section-title p{color:white}
+.progress-track{
+  width:100%;height:12px;background:#e5e7eb;
+  border-radius:20px;overflow:hidden;margin-top:12px
 }
-
-.program .section-title h2,
-.program .section-title p {
-  color: white;
+.progress-fill{
+  height:100%;background:#16834a;
+  border-radius:20px;transition:width .4s
 }
-
+.progress-label{
+  display:flex;justify-content:space-between;
+  gap:10px;margin-top:8px;font-size:13px;
+  color:#475569;font-weight:bold
+}
+.program-status{
+  display:inline-block;background:#e7f5eb;color:#14532d;
+  padding:4px 10px;border-radius:20px;
+  font-size:11px;font-weight:bold;margin-top:10px
+}
 /* KEUANGAN DAN INVENTARIS */
-
-.finance {
-  background: var(--bg-finance);
-  padding: 65px 7%;
-  color: white;
+.finance{background:var(--bg-finance);padding:65px 7%;color:white}
+.finance .section-title h2,.finance .section-title p{color:white}
+/* ASPIRASI DAN ADMIN */
+.aspiration{background:white;text-align:center;padding:60px 7%}
+.aspiration h2{color:var(--green);margin-bottom:10px}
+.admin{background:#e6f2e9;padding:50px 7%;text-align:center}
+.admin h2{color:var(--green);margin-bottom:10px}
+.admin p{color:var(--muted);font-size:14px}
+.admin-btn{
+  display:inline-block;background:var(--green);color:white;
+  padding:13px 25px;border-radius:9px;margin-top:20px;
+  font-weight:bold
 }
-
-.finance .section-title h2,
-.finance .section-title p {
-  color: white;
-}
-
-/* ASPIRASI */
-
-.aspiration {
-  background: white;
-  text-align: center;
-  padding: 60px 7%;
-}
-
-.aspiration h2 {
-  color: var(--green);
-  margin-bottom: 10px;
-}
-
-/* ADMIN */
-
-.admin {
-  background: #e6f2e9;
-  padding: 50px 7%;
-  text-align: center;
-}
-
-.admin h2 {
-  color: var(--green);
-  margin-bottom: 10px;
-}
-
-.admin p {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.admin-btn {
-  display: inline-block;
-  background: var(--green);
-  color: white;
-  padding: 13px 25px;
-  border-radius: 9px;
-  margin-top: 20px;
-  font-weight: bold;
-}
-
 /* FOOTER */
-
-footer {
-  background: #103c25;
-  color: white;
-  padding: 35px 7%;
-  text-align: center;
-}
-
-footer p {
-  font-size: 13px;
-  color: #d1fae5;
-  margin-top: 5px;
-}
-
-/* RESPONSIVE HP */
-
-@media(max-width:850px) {
-  header {
-    padding: 13px 5%;
+footer{background:#103c25;color:white;padding:35px 7%;text-align:center}
+footer p{font-size:13px;color:#d1fae5;margin-top:5px}
+/* RESPONSIVE */
+@media(max-width:850px){
+  header{padding:13px 5%}
+  .menu-btn{display:block}
+  nav{
+    display:none;position:absolute;top:100%;left:0;
+    width:100%;background:var(--green);padding:18px 5%;
+    flex-direction:column;align-items:flex-start;gap:17px
   }
-
-  .menu-btn {
-    display: block;
-  }
-
-  nav {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    background: var(--green);
-    padding: 18px 5%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 17px;
-  }
-
-  nav.active {
-    display: flex;
-  }
-
-  .hero {
-    min-height: 410px;
-    padding: 55px 7%;
-  }
-
-  section.content-section,
-  .profile,
-  .region,
-  .agenda,
-  .program,
-  .finance {
-    padding: 48px 6%;
+  nav.active{display:flex}
+  .hero{min-height:410px;padding:55px 7%}
+  section.content-section,.profile,.region,.agenda,.program,.finance{
+    padding:48px 6%
   }
 }
-
-@media(max-width:480px) {
-  .logo {
-    width: 45px;
-    height: 45px;
-  }
-
-  .brand h2 {
-    font-size: 16px;
-  }
-
-  .brand p {
-    font-size: 10px;
-  }
-
-  .hero {
-    min-height: 380px;
-    padding: 45px 7%;
-  }
-
-  .hero h1 {
-    font-size: 32px;
-  }
-
-  .hero p {
-    font-size: 14px;
-  }
-
-  .section-title h2 {
-    font-size: 24px;
-  }
-
-  .profile-box {
-    padding: 24px 18px;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-  }
+@media(max-width:480px){
+  .logo{width:45px;height:45px}
+  .brand h2{font-size:16px}
+  .brand p{font-size:10px}
+  .hero{min-height:380px;padding:45px 7%}
+  .hero h1{font-size:32px}
+  .hero p{font-size:14px}
+  .section-title h2{font-size:24px}
+  .profile-box{padding:24px 18px}
+  .cards{grid-template-columns:1fr}
 }
 </style>
 </head>
-
 <body>
-
-<!-- HEADER -->
 <header>
-
   <div class="brand">
     <div class="logo" id="bpdLogo">BPD</div>
-
     <div>
       <h2>BPD DESA SUKADAMAI</h2>
       <p>Badan Permusyawaratan Desa Sukadamai</p>
     </div>
   </div>
-
-  <button class="menu-btn"
-    onclick="toggleMenu()"
-    aria-label="Buka menu">☰</button>
-
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="Buka menu">☰</button>
   <nav id="navigation">
     <a href="#beranda" onclick="closeMenu()">Beranda</a>
     <a href="#profil" onclick="closeMenu()">Profil</a>
@@ -538,388 +237,370 @@ footer p {
     <a href="#program" onclick="closeMenu()">Program</a>
     <a href="#administrasi" onclick="closeMenu()">Administrasi</a>
   </nav>
-
 </header>
-
 <!-- BERANDA -->
-<section class="hero panel" id="beranda"
-  data-panel="beranda">
-
-  <div class="panel-media"
-    style="background:var(--bg-home)"></div>
-
+<section class="hero panel" id="beranda">
+  <div class="panel-media" data-media="home" style="background:var(--bg-home)"></div>
   <div class="panel-content">
-
-    <span class="hero-label">
-      WEBSITE INFORMASI RESMI BPD
-    </span>
-
-    <h1>Selamat Datang di<br>
-      BPD Desa Sukadamai
-    </h1>
-
+    <span class="hero-label">WEBSITE INFORMASI RESMI BPD</span>
+    <h1>Selamat Datang di<br>BPD Desa Sukadamai</h1>
     <p>
-      Bersama masyarakat, membangun desa yang
-      transparan, demokratis, aspiratif dan sejahtera.
-      Mewujudkan pelayanan dan pengawasan
-      pemerintahan desa yang lebih baik.
+      Bersama masyarakat, membangun desa yang transparan,
+      demokratis, aspiratif dan sejahtera. Mewujudkan pelayanan
+      dan pengawasan pemerintahan desa yang lebih baik.
     </p>
-
-    <a href="#profil" class="btn">
-      Mengenal BPD →
-    </a>
-
+    <a href="#profil" class="btn">Mengenal BPD →</a>
   </div>
 </section>
-
 <!-- PROFIL -->
-<section class="profile panel" id="profil"
-  data-panel="profil">
-
-  <div class="panel-media"
-    style="background:var(--bg-profile)"></div>
-
+<section class="profile panel" id="profil">
+  <div class="panel-media" data-media="profile" style="background:var(--bg-profile)"></div>
   <div class="panel-content">
-
     <div class="section-title">
       <h2>Profil BPD</h2>
       <p>Badan Permusyawaratan Desa Sukadamai</p>
     </div>
-
     <div class="profile-box">
       <h3>Mitra Pemerintah Desa dan Penyalur Aspirasi Masyarakat</h3>
-
       <p>
-        BPD merupakan lembaga yang melaksanakan fungsi
-        pemerintahan desa, dengan tugas membahas dan
-        menyepakati rancangan peraturan desa bersama
-        Kepala Desa, menampung dan menyalurkan aspirasi
-        masyarakat, serta melakukan pengawasan kinerja
-        Kepala Desa sesuai ketentuan peraturan
-        perundang-undangan.
+        BPD merupakan lembaga yang melaksanakan fungsi pemerintahan desa,
+        dengan tugas membahas dan menyepakati rancangan peraturan desa
+        bersama Kepala Desa, menampung dan menyalurkan aspirasi masyarakat,
+        serta melakukan pengawasan kinerja Kepala Desa sesuai ketentuan
+        peraturan perundang-undangan.
       </p>
-
     </div>
   </div>
 </section>
-
 <!-- WILAYAH -->
-<section class="region panel" id="wilayah"
-  data-panel="wilayah">
-
-  <div class="panel-media"
-    style="background:var(--bg-region)"></div>
-
+<section class="region panel" id="wilayah">
+  <div class="panel-media" data-media="wilayah" style="background:var(--bg-region)"></div>
   <div class="panel-content">
-
     <div class="section-title">
       <h2>Wilayah dan Data Penduduk</h2>
       <p>Informasi umum Desa Sukadamai</p>
     </div>
-
-    <div class="cards">
-
+    <div class="cards" id="daftar-wilayah-publik">
       <div class="card">
         <div class="card-icon">🗺️</div>
-        <h3>Profil Wilayah</h3>
-        <p>Informasi luas wilayah dan batas administrasi desa.</p>
+        <h3>Memuat Data Wilayah...</h3>
+        <p>Mohon tunggu, data sedang dimuat.</p>
       </div>
-
-      <div class="card">
-        <div class="card-icon">👨‍👩‍👧‍👦</div>
-        <h3>Statistik Penduduk</h3>
-        <p>Data jumlah penduduk dan kepala keluarga secara agregat.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">🏘️</div>
-        <h3>Data RT dan RW</h3>
-        <p>Informasi pembagian wilayah administrasi desa.</p>
-      </div>
-
     </div>
+    <p class="info-note">Data yang ditampilkan merupakan statistik agregat.</p>
   </div>
 </section>
-
 <!-- AGENDA -->
-<section class="agenda panel" id="agenda"
-  data-panel="agenda">
-
-  <div class="panel-media"
-    style="background:var(--bg-agenda)"></div>
-
+<section class="agenda panel" id="agenda">
+  <div class="panel-media" data-media="agenda" style="background:var(--bg-agenda)"></div>
   <div class="panel-content">
-
     <div class="section-title">
       <h2>Agenda dan Kegiatan</h2>
       <p>Aktivitas BPD Desa Sukadamai</p>
     </div>
-
-  <div class="cards" id="daftar-agenda-publik">
-
-  <div class="card">
-    <div class="card-icon">📅</div>
-    <h3>Memuat Agenda...</h3>
-    <p>Mohon tunggu, informasi kegiatan sedang dimuat.</p>
+    <div class="cards" id="daftar-agenda-publik">
+      <div class="card">
+        <div class="card-icon">📅</div>
+        <h3>Memuat Agenda...</h3>
+        <p>Mohon tunggu, informasi kegiatan sedang dimuat.</p>
+      </div>
+    </div>
   </div>
-
-</div>
 </section>
-
 <!-- PROGRAM -->
-<section class="program panel" id="program"
-  data-panel="program">
-
-  <div class="panel-media"
-    style="background:var(--bg-program)"></div>
-
+<section class="program panel" id="program">
+  <div class="panel-media" data-media="program" style="background:var(--bg-program)"></div>
   <div class="panel-content">
-
     <div class="section-title">
       <h2>Program dan Pencapaian</h2>
       <p>Perencanaan dan evaluasi program BPD</p>
     </div>
-
-    <div class="cards">
-
-      <div class="card">
-        <div class="card-icon">📋</div>
-        <h3>Perencanaan Program</h3>
-        <p>Informasi rencana kerja dan prioritas program.</p>
-      </div>
-
-      <div class="card">
-        <div class="card-icon">🎯</div>
-        <h3>Pencapaian Program</h3>
-        <p>Dokumentasi hasil pelaksanaan program.</p>
-      </div>
-
+    <div class="cards" id="daftar-program-publik">
       <div class="card">
         <div class="card-icon">📊</div>
-        <h3>Evaluasi Program</h3>
-        <p>Informasi perkembangan dan evaluasi kegiatan.</p>
+        <h3>Memuat Program...</h3>
+        <p>Informasi program sedang dimuat.</p>
       </div>
-
     </div>
   </div>
 </section>
-
 <!-- ADMINISTRASI -->
-<section class="finance panel" id="administrasi"
-  data-panel="administrasi">
-
-  <div class="panel-media"
-    style="background:var(--bg-finance)"></div>
-
+<section class="finance panel" id="administrasi">
+  <div class="panel-media" data-media="finance" style="background:var(--bg-finance)"></div>
   <div class="panel-content">
-
     <div class="section-title">
       <h2>Administrasi BPD</h2>
       <p>Pengelolaan keuangan dan aset organisasi</p>
     </div>
-
     <div class="cards">
-
       <div class="card">
         <div class="card-icon">💰</div>
         <h3>Kas Keuangan</h3>
         <p>Administrasi pemasukan, pengeluaran dan laporan kas.</p>
       </div>
-
       <div class="card">
         <div class="card-icon">📦</div>
         <h3>Aset Inventaris</h3>
         <p>Daftar barang, kondisi dan riwayat inventaris BPD.</p>
       </div>
-
     </div>
+    <p class="info-note">Informasi administrasi internal dikelola melalui dashboard pengurus.</p>
   </div>
 </section>
-
 <!-- ASPIRASI -->
 <section class="aspiration">
-
   <h2>Aspirasi Masyarakat</h2>
-
-  <p>
-    Bersama membangun komunikasi yang baik
-    antara masyarakat dan BPD Desa Sukadamai.
-  </p>
-
+  <p>Bersama membangun komunikasi yang baik antara masyarakat dan BPD Desa Sukadamai.</p>
   <p style="color:#64748b;font-size:13px;margin-top:10px">
-    Saluran aspirasi masyarakat akan tersedia
-    setelah fitur pengelolaan admin dibangun.
+    Saluran aspirasi masyarakat akan tersedia setelah fitur pengelolaan admin dibangun.
   </p>
-
 </section>
-
 <!-- ADMIN -->
 <section class="admin">
-
   <h2>Dashboard Pengurus BPD</h2>
-
-  <p>
-    Area administrasi khusus Ketua dan Sekretaris BPD.
-  </p>
-
-  <a href="#beranda" class="admin-btn">
-    Dashboard Segera Hadir
-  </a>
-
+  <p>Area administrasi khusus Ketua dan Sekretaris BPD.</p>
+  <a href="login.html" class="admin-btn">Masuk Dashboard Pengurus</a>
 </section>
-
-<!-- FOOTER -->
 <footer>
-
   <h3>BPD DESA SUKADAMAI</h3>
-
   <p>Badan Permusyawaratan Desa Sukadamai</p>
-
-  <p>
-    Bersama Masyarakat Membangun Desa
-  </p>
-
-  <p style="margin-top:18px">
-    © 2026 BPD Desa Sukadamai
-  </p>
-
+  <p>Bersama Masyarakat Membangun Desa</p>
+  <p style="margin-top:18px">© 2026 BPD Desa Sukadamai</p>
 </footer>
-  
-<script 
-src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
-
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
-
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
-
-  // Tes koneksi ke database
-  async function tesKoneksiSupabase() {
-    const { data, error } = await supabaseClient
-      .from("site_settings")
-      .select("setting_key")
-      .limit(1);
-
-    const status = document.createElement("div");
-    status.style.cssText =
-      "position:fixed;bottom:12px;left:12px;z-index:99999;padding:12px;background:#fff;border:1px solid #ccc;border-radius:8px;color:#222;font-size:13px;";
-
-    status.textContent = error
-      ? "Koneksi Supabase gagal: " + error.message
-      : "Koneksi Supabase berhasil!";
-
-    document.body.appendChild(status);
-    console.log("Hasil tes Supabase:", { data, error });
-  }
-
-  tesKoneksiSupabase();
-</script>
-  <script>
-// Menampilkan agenda yang sudah dipublikasikan
-async function tampilkanAgendaPublik() {
-  const wadah = document.getElementById("daftar-agenda-publik");
-
-  if (!wadah) return;
-
-  const { data, error } = await supabaseClient
-    .from("agendas")
-    .select("judul, deskripsi, lokasi, tanggal, foto_url, video_url")
-    .eq("is_published", true)
-    .order("tanggal", { ascending: false });
-
-  if (error) {
-    console.error("Gagal memuat agenda:", error);
-    wadah.innerHTML = `
-      <div class="card">
-        <h3>Agenda belum dapat dimuat</h3>
-        <p>Silakan coba kembali nanti.</p>
-      </div>`;
+/* KONEKSI SUPABASE */
+const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+/* MENU NAVIGASI */
+function toggleMenu(){
+  document.getElementById("navigation").classList.toggle("active");
+}
+function closeMenu(){
+  document.getElementById("navigation").classList.remove("active");
+}
+/* MEMBUAT URL FILE STORAGE */
+function getMediaUrl(value){
+  if(!value) return "";
+  if(value.startsWith("http://") || value.startsWith("https://")) return value;
+  const result = supabaseClient.storage
+    .from("bpd-media")
+    .getPublicUrl(value);
+  return result.data.publicUrl;
+}
+/* FORMAT ANGKA */
+function formatAngka(value){
+  return Number(value || 0).toLocaleString("id-ID");
+}
+/* FORMAT TANGGAL */
+function formatTanggal(value){
+  if(!value) return "-";
+  return new Date(value).toLocaleDateString("id-ID",{
+    day:"numeric",
+    month:"long",
+    year:"numeric",
+    timeZone:"UTC"
+  });
+}
+/* MEMBUAT ELEMEN DENGAN TEKS AMAN */
+function buatElemen(tag, text, className){
+  const el = document.createElement(tag);
+  if(text !== undefined) el.textContent = text;
+  if(className) el.className = className;
+  return el;
+}
+/* PENGATURAN LOGO DAN BACKGROUND WEBSITE */
+async function terapkanPengaturanWebsite(){
+  const {data,error} = await supabaseClient
+    .from("site_settings")
+    .select("setting_value")
+    .eq("setting_key","website_appearance")
+    .maybeSingle();
+  if(error){
+    console.error("Gagal membaca pengaturan website:",error);
     return;
   }
-
-  if (!data || data.length === 0) {
-    wadah.innerHTML = `
-      <div class="card">
-        <div class="card-icon">📅</div>
-        <h3>Belum Ada Agenda</h3>
-        <p>Informasi kegiatan BPD akan ditampilkan di sini.</p>
-      </div>`;
-    return;
+  if(!data || !data.setting_value) return;
+  const settings = data.setting_value;
+  /* LOGO */
+  if(settings.logo && settings.logo.url){
+    const logo = document.getElementById("bpdLogo");
+    const img = document.createElement("img");
+    img.src = getMediaUrl(settings.logo.url);
+    img.alt = "Logo BPD Desa Sukadamai";
+    logo.replaceChildren(img);
   }
-
-  wadah.innerHTML = "";
-
-  data.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const judul = document.createElement("h3");
-    judul.textContent = item.judul || "Kegiatan BPD";
-    card.appendChild(judul);
-
-    const tanggal = document.createElement("p");
-    tanggal.textContent = item.tanggal
-      ? "Tanggal: " + new Date(item.tanggal).toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          timeZone: "UTC"
-        })
-      : "Tanggal: -";
-    card.appendChild(tanggal);
-
-    const lokasi = document.createElement("p");
-    lokasi.textContent = "Lokasi: " + (item.lokasi || "-");
-    card.appendChild(lokasi);
-
-    const deskripsi = document.createElement("p");
-    deskripsi.textContent = item.deskripsi || "";
-    card.appendChild(deskripsi);
-
-    if (item.foto_url) {
-      const foto = document.createElement("img");
-      foto.src = item.foto_url.startsWith("http")
-        ? item.foto_url
-        : supabaseClient.storage.from("bpd-media").getPublicUrl(item.foto_url).data.publicUrl;
-      foto.alt = item.judul || "Foto kegiatan BPD";
-      foto.style.cssText = "width:100%;height:auto;border-radius:12px;margin-top:10px;";
-      card.appendChild(foto);
-    }
-
-    if (item.video_url) {
+  /* BACKGROUND SETIAP PANEL */
+  const panelMap = {
+    home:"beranda",
+    profile:"profil",
+    wilayah:"wilayah",
+    agenda:"agenda",
+    program:"program",
+    finance:"administrasi"
+  };
+  Object.keys(panelMap).forEach(key=>{
+    const item = settings[key];
+    if(!item || !item.url) return;
+    const panel = document.querySelector('[data-media="'+key+'"]');
+    if(!panel) return;
+    const url = getMediaUrl(item.url);
+    if(item.type && item.type.startsWith("video")){
       const video = document.createElement("video");
-      video.src = item.video_url.startsWith("http")
-        ? item.video_url
-        : supabaseClient.storage.from("bpd-media").getPublicUrl(item.video_url).data.publicUrl;
-      video.controls = true;
+      video.src = url;
+      video.autoplay = true;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
       video.preload = "metadata";
-      video.style.cssText = "width:100%;border-radius:12px;margin-top:10px;";
-      card.appendChild(video);
+      panel.style.backgroundImage = "none";
+      panel.replaceChildren(video);
+    }else{
+      panel.style.backgroundImage = 'url("' + url + '")';
     }
-
+  });
+}
+/* MENAMPILKAN DATA WILAYAH */
+async function tampilkanWilayahPublik(){
+  const wadah = document.getElementById("daftar-wilayah-publik");
+  const {data,error} = await supabaseClient
+    .from("wilayah_stats")
+    .select("nama_wilayah,jumlah_laki_laki,jumlah_perempuan,jumlah_kk")
+    .order("nama_wilayah",{ascending:true});
+  if(error){
+    console.error("Gagal memuat wilayah:",error);
+    wadah.replaceChildren(buatElemen("p","Data wilayah belum dapat dimuat.","card"));
+    return;
+  }
+  if(!data || data.length === 0){
+    wadah.replaceChildren(
+      buatElemen("p","Data wilayah belum tersedia.","card")
+    );
+    return;
+  }
+  wadah.replaceChildren();
+  data.forEach(item=>{
+    const laki = Number(item.jumlah_laki_laki || 0);
+    const perempuan = Number(item.jumlah_perempuan || 0);
+    const total = laki + perempuan;
+    const card = buatElemen("div",undefined,"card");
+    card.appendChild(buatElemen("div","🏘️","card-icon"));
+    card.appendChild(buatElemen("h3",item.nama_wilayah || "Wilayah"));
+    card.appendChild(buatElemen("p","Jumlah penduduk: "+formatAngka(total)+" jiwa"));
+    card.appendChild(buatElemen("p","Laki-laki: "+formatAngka(laki)));
+    card.appendChild(buatElemen("p","Perempuan: "+formatAngka(perempuan)));
+    card.appendChild(buatElemen("p","Kepala keluarga: "+formatAngka(item.jumlah_kk)));
     wadah.appendChild(card);
   });
 }
-
-tampilkanAgendaPublik();
-</script>
-  
-<script>
-function toggleMenu() {
-  document.getElementById("navigation")
-    .classList.toggle("active");
+/* MENAMPILKAN AGENDA YANG DIPUBLIKASIKAN */
+async function tampilkanAgendaPublik(){
+  const wadah = document.getElementById("daftar-agenda-publik");
+  const {data,error} = await supabaseClient
+    .from("agendas")
+    .select("judul,deskripsi,lokasi,tanggal,foto_url,video_url")
+    .eq("is_published",true)
+    .order("tanggal",{ascending:false});
+  if(error){
+    console.error("Gagal memuat agenda:",error);
+    wadah.replaceChildren(buatElemen("p","Agenda belum dapat dimuat.","card"));
+    return;
+  }
+  if(!data || data.length === 0){
+    wadah.replaceChildren(buatElemen("p","Belum ada agenda yang dipublikasikan.","card"));
+    return;
+  }
+  wadah.replaceChildren();
+  data.forEach(item=>{
+    const card = buatElemen("div",undefined,"card");
+    card.appendChild(buatElemen("h3",item.judul || "Kegiatan BPD"));
+    card.appendChild(buatElemen("p","Tanggal: "+formatTanggal(item.tanggal)));
+    card.appendChild(buatElemen("p","Lokasi: "+(item.lokasi || "-")));
+    card.appendChild(buatElemen("p",item.deskripsi || ""));
+    if(item.foto_url){
+      const foto = document.createElement("img");
+      foto.src = getMediaUrl(item.foto_url);
+      foto.alt = item.judul || "Foto kegiatan BPD";
+      foto.loading = "lazy";
+      card.appendChild(foto);
+    }
+    if(item.video_url){
+      const video = document.createElement("video");
+      video.src = getMediaUrl(item.video_url);
+      video.controls = true;
+      video.preload = "metadata";
+      card.appendChild(video);
+    }
+    wadah.appendChild(card);
+  });
 }
-
-function closeMenu() {
-  document.getElementById("navigation")
-    .classList.remove("active");
+/* MENAMPILKAN PROGRAM YANG DIPUBLIKASIKAN */
+async function tampilkanProgramPublik(){
+  const wadah = document.getElementById("daftar-program-publik");
+  const {data,error} = await supabaseClient
+    .from("programs")
+    .select("nama_program,deskripsi,target,jumlah_berjalan,progres,status,foto_url")
+    .eq("is_published",true)
+    .order("nama_program",{ascending:true});
+  if(error){
+    console.error("Gagal memuat program:",error);
+    wadah.replaceChildren(buatElemen("p","Program belum dapat dimuat.","card"));
+    return;
+  }
+  if(!data || data.length === 0){
+    wadah.replaceChildren(buatElemen("p","Belum ada program yang dipublikasikan.","card"));
+    return;
+  }
+  wadah.replaceChildren();
+  data.forEach(item=>{
+    const target = Number(item.target || 0);
+    const berjalan = Number(item.jumlah_berjalan || 0);
+    /* Hitung ulang agar persentase mengikuti target dan jumlah berjalan */
+    const persen = target > 0
+      ? Math.min(100,Math.round((berjalan/target)*100))
+      : 0;
+    const card = buatElemen("div",undefined,"card");
+    card.appendChild(buatElemen("div","📊","card-icon"));
+    card.appendChild(buatElemen("h3",item.nama_program || "Program BPD"));
+    card.appendChild(buatElemen("p",item.deskripsi || ""));
+    card.appendChild(buatElemen("p","Target program: "+formatAngka(target)));
+    card.appendChild(buatElemen("p","Program berjalan: "+formatAngka(berjalan)));
+    const track = buatElemen("div",undefined,"progress-track");
+    const fill = buatElemen("div",undefined,"progress-fill");
+    fill.style.width = persen+"%";
+    track.appendChild(fill);
+    card.appendChild(track);
+    const label = buatElemen("div",undefined,"progress-label");
+    label.appendChild(buatElemen("span","Progres"));
+    label.appendChild(buatElemen("span",persen+"%"));
+    card.appendChild(label);
+    if(item.status){
+      card.appendChild(buatElemen("span",item.status,"program-status"));
+    }
+    if(item.foto_url){
+      const foto = document.createElement("img");
+      foto.src = getMediaUrl(item.foto_url);
+      foto.alt = item.nama_program || "Foto program";
+      foto.loading = "lazy";
+      card.appendChild(foto);
+    }
+    wadah.appendChild(card);
+  });
 }
+/* JALANKAN SEMUA FITUR WEBSITE */
+async function jalankanWebsite(){
+  await terapkanPengaturanWebsite();
+  await Promise.all([
+    tampilkanWilayahPublik(),
+    tampilkanAgendaPublik(),
+    tampilkanProgramPublik()
+  ]);
+}
+jalankanWebsite();
 </script>
-
 </body>
-</html>
+</html> 
