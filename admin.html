@@ -1,239 +1,316 @@
+<!DOCTYPE html> <htm
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Admin BPD Sukadamai</title>
-
+<title>Dashboard Admin | BPD Desa Sukadamai</title>
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  --green:#176b43;
+  --green-dark:#10452d;
+  --light:#f1f5f3;
+  --text:#26352d;
+  --muted:#68766d;
+  --red:#b83232;
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f1f5f3;
-  color: #26352d;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:var(--text);
+  line-height:1.5;
 }
-
-header {
-  background: #176b43;
-  color: white;
-  padding: 22px;
+header{
+  background:linear-gradient(120deg,var(--green-dark),#218653);
+  color:white;
+  padding:25px 6%;
+  box-shadow:0 3px 15px #0002;
 }
-
-header h2 {
-  margin: 0 0 6px;
+.header-inner{
+  max-width:1100px;
+  margin:auto;
 }
-
-header p {
-  margin: 0;
-  opacity: .9;
+header h2{
+  margin:0 0 5px;
+  font-size:25px;
 }
-
-.container {
-  max-width: 1100px;
-  margin: auto;
-  padding: 22px;
+header p{
+  margin:0;
+  opacity:.9;
+  font-size:14px;
 }
-
-.welcome {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 22px;
-  box-shadow: 0 3px 12px rgba(0,0,0,.05);
+.container{
+  max-width:1100px;
+  margin:auto;
+  padding:25px 22px;
 }
-
-.welcome h3 {
-  margin-top: 0;
-  color: #176b43;
+.welcome{
+  background:white;
+  border-radius:14px;
+  padding:23px;
+  margin-bottom:25px;
+  box-shadow:0 3px 12px #0000000b;
+  border:1px solid #e2e9e4;
 }
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+.welcome h3{
+  margin:0 0 10px;
+  color:var(--green);
+  font-size:21px;
 }
-
-.menu {
-  display: block;
-  padding: 22px;
-  background: white;
-  border-radius: 12px;
-  text-decoration: none;
-  color: #26352d;
-  border: 1px solid #e2e9e4;
+.welcome p{
+  margin:5px 0;
+  color:var(--muted);
+  font-size:14px;
 }
-
-.menu h3 {
-  color: #176b43;
-  margin: 0 0 9px;
+.section-heading{
+  margin:0 0 15px;
+  color:var(--green-dark);
+  font-size:19px;
 }
-
-.menu p {
-  margin: 0;
-  font-size: 14px;
-  color: #68766d;
-  line-height: 1.5;
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:17px;
 }
-
-.menu:hover {
-  border-color: #176b43;
+.menu{
+  display:block;
+  padding:22px;
+  background:white;
+  border-radius:13px;
+  text-decoration:none;
+  color:var(--text);
+  border:1px solid #e2e9e4;
+  box-shadow:0 3px 12px #00000008;
+  transition:.2s;
 }
-
-.logout {
-  margin-top: 25px;
-  padding: 12px 20px;
-  background: #b83232;
-  border: none;
-  color: white;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 15px;
+.menu:hover{
+  border-color:var(--green);
+  transform:translateY(-3px);
+  box-shadow:0 7px 18px #00000012;
 }
-
-footer {
-  text-align: center;
-  color: #78847d;
-  padding: 25px;
-  font-size: 13px;
+.menu-icon{
+  font-size:29px;
+  margin-bottom:12px;
 }
-
-#status {
-  padding: 20px;
-  text-align: center;
+.menu h3{
+  color:var(--green);
+  margin:0 0 8px;
+  font-size:17px;
+}
+.menu p{
+  margin:0;
+  font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.menu-action{
+  display:block;
+  margin-top:15px;
+  color:var(--green);
+  font-weight:bold;
+  font-size:12px;
+}
+.action-area{
+  margin-top:28px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+}
+.logout{
+  padding:12px 20px;
+  background:var(--red);
+  border:none;
+  color:white;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:bold;
+}
+.logout:hover{background:#922727}
+.public-link{
+  display:inline-block;
+  padding:12px 20px;
+  background:white;
+  color:var(--green);
+  border:1px solid #cbd9cf;
+  border-radius:8px;
+  font-size:14px;
+  font-weight:bold;
+  text-decoration:none;
+}
+footer{
+  text-align:center;
+  color:#78847d;
+  padding:25px 15px;
+  font-size:13px;
+  margin-top:20px;
+}
+footer p{margin:5px 0}
+footer .copyright{
+  color:#526258;
+  font-weight:bold;
+}
+footer .developer{
+  color:var(--green);
+  font-size:12px;
+}
+#status{
+  padding:35px 20px;
+  text-align:center;
+  color:var(--green);
+  font-weight:bold;
+}
+.status-error{
+  max-width:600px;
+  margin:30px auto;
+  padding:20px;
+  background:white;
+  border:1px solid #f0caca;
+  border-radius:12px;
+  color:#922727;
+  text-align:center;
+}
+@media(max-width:600px){
+  header{padding:21px 5%}
+  header h2{font-size:21px}
+  .container{padding:20px 15px}
+  .welcome{padding:19px}
+  .grid{grid-template-columns:1fr}
+  .menu{padding:19px}
+  .action-area{flex-direction:column;align-items:stretch}
+  .logout,.public-link{text-align:center;width:100%}
 }
 </style>
 </head>
-
 <body>
-
 <div id="status">Memeriksa akses pengurus BPD...</div>
-
-<div id="dashboard" style="display:none;">
-
+<div id="dashboard" style="display:none">
 <header>
-  <h2>Dashboard Pengurus BPD</h2>
-  <p>Desa Sukadamai</p>
+  <div class="header-inner">
+    <h2>Dashboard Pengurus BPD</h2>
+    <p>Badan Permusyawaratan Desa Sukadamai</p>
+  </div>
 </header>
-
 <main class="container">
-
   <section class="welcome">
     <h3>Selamat datang, <span id="namaPengurus"></span></h3>
     <p>Jabatan: <strong id="jabatanPengurus"></strong></p>
     <p>Silakan pilih menu administrasi yang ingin dikelola.</p>
   </section>
-
+  <h3 class="section-heading">Menu Administrasi</h3>
   <section class="grid">
-
     <a href="wilayah-admin.html" class="menu">
-      <h3>🏘️ Wilayah & Penduduk</h3>
+      <div class="menu-icon">🏘️</div>
+      <h3>Wilayah & Penduduk</h3>
       <p>Pengelolaan data wilayah dan statistik penduduk.</p>
+      <span class="menu-action">Buka Modul →</span>
     </a>
-
     <a href="agenda-admin.html" class="menu">
-      <h3>📅 Agenda & Kegiatan</h3>
-      <p>Mengelola agenda dan dokumentasi kegiatan BPD.</p>
+      <div class="menu-icon">📅</div>
+      <h3>Agenda & Kegiatan</h3>
+      <p>Mengelola agenda, dokumentasi foto dan video kegiatan BPD.</p>
+      <span class="menu-action">Buka Modul →</span>
     </a>
-
-    <a href="#" class="menu">
-      <h3>📋 Program BPD</h3>
-      <p>Mengelola perencanaan dan pencapaian program.</p>
+    <a href="program-admin.html" class="menu">
+      <div class="menu-icon">📊</div>
+      <h3>Program & Pencapaian</h3>
+      <p>Mengelola perencanaan, target, progres, grafik dan evaluasi program.</p>
+      <span class="menu-action">Buka Modul →</span>
     </a>
-
-    <a href="#" class="menu">
-      <h3>💰 Kas Keuangan</h3>
-      <p>Mengelola pemasukan, pengeluaran, dan bukti transaksi.</p>
+    <a href="kas-admin.html" class="menu">
+      <div class="menu-icon">💰</div>
+      <h3>Kas Keuangan</h3>
+      <p>Mengelola pemasukan, pengeluaran dan laporan kas BPD.</p>
+      <span class="menu-action">Buka Modul →</span>
     </a>
-
-    <a href="#" class="menu">
-      <h3>📦 Aset Inventaris</h3>
-      <p>Mengelola barang dan inventaris milik BPD.</p>
+    <a href="aset-admin.html" class="menu">
+      <div class="menu-icon">📦</div>
+      <h3>Aset & Inventaris</h3>
+      <p>Mengelola daftar barang, jumlah, kondisi dan lokasi inventaris.</p>
+      <span class="menu-action">Buka Modul →</span>
     </a>
-
-    <a href="#" class="menu">
-      <h3>⚙️ Pengaturan Website</h3>
-      <p>Mengelola logo, foto, video, dan tampilan website.</p>
+    <a href="pengaturan-admin.html" class="menu">
+      <div class="menu-icon">⚙️</div>
+      <h3>Pengaturan Website</h3>
+      <p>Mengelola logo, foto, video dan latar belakang website publik.</p>
+      <span class="menu-action">Buka Modul →</span>
     </a>
-
   </section>
-
-  <button class="logout" id="logoutButton">
-    Keluar dari Dashboard
-  </button>
-
+  <div class="action-area">
+    <a href="index.html" class="public-link">Lihat Website Publik</a>
+    <button class="logout" id="logoutButton">Keluar dari Dashboard</button>
+  </div>
 </main>
-
 <footer>
-  Sistem Informasi BPD Desa Sukadamai
+  <p class="copyright">© 2026 BPD Desa Sukadamai</p>
+  <p class="developer">Developed by Agung Budiarto</p>
 </footer>
-
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = "https://jysgegohlwrxnjdobwiw.supabase.co";
-
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
-
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
-
-async function periksaAkses() {
+/* MEMERIKSA LOGIN DAN HAK AKSES */
+async function periksaAkses(){
   const status = document.getElementById("status");
-
-  const { data: sessionData, error: sessionError } =
-    await supabaseClient.auth.getSession();
-
-  if (sessionError || !sessionData.session) {
-    window.location.replace("login.html");
-    return;
+  try{
+    const {data:sessionData,error:sessionError} =
+      await supabaseClient.auth.getSession();
+    if(sessionError || !sessionData.session){
+      window.location.replace("login.html");
+      return;
+    }
+    const user = sessionData.session.user;
+    const {data:profil,error} = await supabaseClient
+      .from("profiles")
+      .select("nama,jabatan,role")
+      .eq("id",user.id)
+      .single();
+    if(error || !profil ||
+       !["ketua","sekretaris"].includes(profil.role)){
+      await supabaseClient.auth.signOut();
+      window.location.replace("login.html");
+      return;
+    }
+    document.getElementById("namaPengurus").textContent =
+      profil.nama || "Pengurus BPD";
+    document.getElementById("jabatanPengurus").textContent =
+      profil.jabatan || profil.role;
+    status.style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+  }catch(error){
+    console.error("Kesalahan pemeriksaan akses:",error);
+    status.innerHTML =
+      '<div class="status-error">' +
+      'Terjadi kesalahan saat memeriksa akses. ' +
+      'Silakan muat ulang halaman atau login kembali.' +
+      '</div>';
   }
-
-  const user = sessionData.session.user;
-
-  const { data: profil, error } = await supabaseClient
-    .from("profiles")
-    .select("nama, jabatan, role")
-    .eq("id", user.id)
-    .single();
-
-  if (error || !profil ||
-      !["ketua", "sekretaris"].includes(profil.role)) {
-    await supabaseClient.auth.signOut();
-    window.location.replace("login.html");
-    return;
-  }
-
-  document.getElementById("namaPengurus").textContent =
-    profil.nama || "Pengurus BPD";
-
-  document.getElementById("jabatanPengurus").textContent =
-    profil.jabatan || profil.role;
-
-  status.style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
 }
-
-document.getElementById("logoutButton").addEventListener("click", async function() {
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert("Gagal keluar: " + error.message);
+/* KELUAR DARI DASHBOARD */
+document.getElementById("logoutButton")
+.addEventListener("click",async function(){
+  const tombol = this;
+  tombol.disabled = true;
+  tombol.textContent = "Sedang keluar...";
+  const {error} = await supabaseClient.auth.signOut();
+  if(error){
+    alert("Gagal keluar: "+error.message);
+    tombol.disabled = false;
+    tombol.textContent = "Keluar dari Dashboard";
     return;
   }
-
   window.location.replace("login.html");
 });
-
+/* JALANKAN PEMERIKSAAN */
 periksaAkses();
 </script>
-
 </body>
-</html>
+</html> 
