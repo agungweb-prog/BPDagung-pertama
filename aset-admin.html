@@ -1,1 +1,700 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aset dan Inventaris | BPD Sukadamai</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f6f3;color:#29392e}
+header{background:linear-gradient(120deg,#105b37,#23965b);color:white;padding:22px}
+header h2{margin:0 0 7px}
+.back{color:white;display:inline-block;margin-top:12px}
+.container{max-width:1150px;margin:auto;padding:20px}
+.panel{background:white;padding:20px;border-radius:13px;margin-bottom:20px;box-shadow:0 3px 14px #0000000b}
+h3{color:#176b42;margin-top:0}
+label{font-weight:bold;font-size:14px}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd9cf;border-radius:8px;font-size:15px}
+button{border:0;border-radius:7px;padding:11px 15px;margin:3px;cursor:pointer;background:#176b42;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn-edit{background:#d18a16}
+.btn-delete{background:#c0392b}
+.btn-gray{background:#68766d}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stat{padding:17px;border-radius:10px;background:#edf6ef}
+.stat strong{display:block;font-size:25px;color:#176b42;margin-bottom:6px}
+.stat span{font-size:13px;color:#64756a}
+.chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.chart-card{border:1px solid #e4ebe5;border-radius:11px;padding:15px;min-width:0}
+.chart-card h4{margin:0 0 15px;color:#176b42}
+.chart-box{height:280px;position:relative}
+.chart-wide{grid-column:1/-1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e6ece7;font-size:14px}
+th{background:#edf5ef}
+#pesan{font-weight:bold;line-height:1.5}
+.info{font-size:13px;color:#64756a}
+@media(max-width:650px){
+ .container{padding:12px}
+ .panel{padding:14px}
+ .chart-grid{grid-template-columns:1fr}
+ .chart-wide{grid-column:auto}
+ .chart-box{height:250px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>ASET DAN INVENTARIS BPD</h2>
+  <div>Sistem Administrasi BPD Desa Sukadamai</div>
+  <a class="back" href="admin.html">← Kembali ke Dashboard</a>
+</header>
+
+<div class="container">
+
+  <section class="panel">
+    <h3>Form Pencatatan Aset</h3>
+
+    <form id="formAset">
+      <input type="hidden" id="asetId">
+
+      <label>Nama Barang / Aset</label>
+      <input type="text" id="namaBarang" required
+        placeholder="Contoh: Meja rapat">
+
+      <label>Jumlah Unit</label>
+      <input type="number" id="jumlah" min="0" step="1"
+        required placeholder="Contoh: 5">
+
+      <label>Kondisi Barang</label>
+      <input type="text" id="kondisi" required
+        list="pilihanKondisi"
+        placeholder="Contoh: Baik">
+
+      <datalist id="pilihanKondisi">
+        <option value="Baik">
+        <option value="Rusak Ringan">
+        <option value="Rusak Berat">
+        <option value="Perlu Perbaikan">
+      </datalist>
+
+      <label>Lokasi Penyimpanan</label>
+      <input type="text" id="lokasi"
+        placeholder="Contoh: Ruang Sekretariat">
+
+      <label>Keterangan</label>
+      <textarea id="keterangan" rows="3"
+        placeholder="Keterangan tambahan aset"></textarea>
+
+      <button type="submit" id="tombolSimpan">Simpan Aset</button>
+      <button type="button" class="btn-gray" id="tombolReset">
+        Bersihkan Form
+      </button>
+    </form>
+
+    <p id="pesan"></p>
+  </section>
+
+  <section class="panel">
+    <h3>Ringkasan Inventaris BPD</h3>
+
+    <div class="grid">
+      <div class="stat">
+        <strong id="totalJenis">0</strong>
+        <span>Jenis Barang</span>
+      </div>
+
+      <div class="stat">
+        <strong id="totalUnit">0</strong>
+        <span>Total Unit Barang</span>
+      </div>
+
+      <div class="stat">
+        <strong id="totalBaik">0</strong>
+        <span>Unit Kondisi Baik</span>
+      </div>
+
+      <div class="stat">
+        <strong id="totalPerlu">0</strong>
+        <span>Unit Perlu Perhatian</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>Pusat Analisis Inventaris</h3>
+
+    <div class="chart-grid">
+
+      <div class="chart-card">
+        <h4>Diagram Kondisi Aset</h4>
+        <div class="chart-box">
+          <canvas id="grafikKondisi"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h4>Grafik Jumlah Unit per Kondisi</h4>
+        <div class="chart-box">
+          <canvas id="grafikJumlah"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="info">
+      Grafik diperbarui otomatis berdasarkan data inventaris.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h3>Daftar Aset dan Inventaris</h3>
+
+    <label>Cari Barang</label>
+    <input type="search" id="pencarian"
+      placeholder="Ketik nama barang, kondisi, atau lokasi...">
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Barang</th>
+            <th>Jumlah</th>
+            <th>Kondisi</th>
+            <th>Lokasi</th>
+            <th>Keterangan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="daftarAset">
+          <tr><td colspan="6">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+// Gunakan Publishable Key yang sama dengan halaman admin lainnya.
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+let dataAset = [];
+let grafikKondisi = null;
+let grafikJumlah = null;
+
+const el = id => document.getElementById(id);
+
+function aman(nilai){
+  return String(nilai ?? "").replace(/[&<>"']/g,h=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[h]);
+}
+
+function angka(nilai){
+  const hasil=Number(nilai);
+  return Number.isFinite(hasil) ? hasil : 0;
+}
+
+function tampilPesan(teks,warna="#176b42"){
+  el("pesan").textContent=teks;
+  el("pesan").style.color=warna;
+}
+
+async function periksaAkses(){
+
+  const {data:{session},error} =
+    await supabaseClient.auth.getSession();
+
+  if(error || !session){
+    window.location.href="login.html";
+    return false;
+  }
+
+  const {data:profil,error:profilError} =
+    await supabaseClient
+      .from("profiles")
+      .select("nama,jabatan,role")
+      .eq("id",session.user.id)
+      .single();
+
+  if(profilError || !profil ||
+     !["ketua","sekretaris"].includes(profil.role)){
+
+    alert("Akses hanya untuk pengurus BPD.");
+
+    await supabaseClient.auth.signOut();
+
+    window.location.href="login.html";
+    return false;
+  }
+
+  return true;
+}
+
+function resetForm(){
+
+  el("formAset").reset();
+  el("asetId").value="";
+  el("tombolSimpan").textContent="Simpan Aset";
+
+}
+
+function kondisiKelompok(nilai){
+
+  const k=String(nilai || "").trim().toLowerCase();
+
+  if(k==="baik" || k==="bagus"){
+    return "Baik";
+  }
+
+  if(k.includes("rusak berat")){
+    return "Rusak Berat";
+  }
+
+  if(k.includes("rusak") ||
+     k.includes("perlu") ||
+     k.includes("perbaikan")){
+    return "Perlu Perbaikan";
+  }
+
+  return "Lainnya";
+}
+
+async function muatAset(){
+
+  tampilPesan("Memuat data inventaris...");
+
+  const {data,error} = await supabaseClient
+    .from("inventory")
+    .select("id,nama_barang,jumlah,kondisi,lokasi,keterangan")
+    .order("nama_barang",{ascending:true});
+
+  if(error){
+
+    tampilPesan(
+      "Gagal memuat inventaris: "+error.message,
+      "#c0392b"
+    );
+
+    return false;
+  }
+
+  dataAset=(data || []).map(item=>({
+    ...item,
+    jumlah:angka(item.jumlah)
+  }));
+
+  tampilkanTabel();
+  tampilkanRingkasan();
+  buatGrafik();
+
+  tampilPesan(
+    "Data inventaris berhasil dimuat. Jumlah jenis barang: "+
+    dataAset.length
+  );
+
+  return true;
+}
+
+function tampilkanTabel(){
+
+  const tbody=el("daftarAset");
+
+  const kata=el("pencarian").value.trim().toLowerCase();
+
+  const hasil=dataAset.filter(item=>{
+
+    const gabungan=[
+      item.nama_barang,
+      item.kondisi,
+      item.lokasi,
+      item.keterangan
+    ].join(" ").toLowerCase();
+
+    return gabungan.includes(kata);
+
+  });
+
+  if(hasil.length===0){
+
+    tbody.innerHTML=
+      '<tr><td colspan="6">Tidak ada data inventaris yang cocok.</td></tr>';
+
+    return;
+  }
+
+  tbody.innerHTML=hasil.map(item=>`
+
+    <tr>
+      <td>${aman(item.nama_barang)}</td>
+      <td>${item.jumlah}</td>
+      <td>${aman(item.kondisi)}</td>
+      <td>${aman(item.lokasi || "-")}</td>
+      <td>${aman(item.keterangan || "-")}</td>
+
+      <td>
+        <button class="btn-edit"
+          onclick="editAset('${aman(item.id)}')">
+          Edit
+        </button>
+
+        <button class="btn-delete"
+          onclick="hapusAset('${aman(item.id)}')">
+          Hapus
+        </button>
+      </td>
+    </tr>
+
+  `).join("");
+}
+
+function hitungInventaris(){
+
+  let totalUnit=0;
+  let baik=0;
+  let perlu=0;
+
+  dataAset.forEach(item=>{
+
+    const jumlah=angka(item.jumlah);
+    const kelompok=kondisiKelompok(item.kondisi);
+
+    totalUnit+=jumlah;
+
+    if(kelompok==="Baik"){
+      baik+=jumlah;
+    }else{
+      perlu+=jumlah;
+    }
+
+  });
+
+  return {
+    jenis:dataAset.length,
+    totalUnit,
+    baik,
+    perlu
+  };
+}
+
+function tampilkanRingkasan(){
+
+  const hasil=hitungInventaris();
+
+  el("totalJenis").textContent=hasil.jenis;
+  el("totalUnit").textContent=hasil.totalUnit;
+  el("totalBaik").textContent=hasil.baik;
+  el("totalPerlu").textContent=hasil.perlu;
+
+}
+
+function buatGrafik(){
+
+  if(typeof Chart==="undefined"){
+
+    tampilPesan(
+      "Data berhasil dimuat, tetapi pustaka grafik gagal dimuat. Periksa koneksi internet.",
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  const kelompok={
+    "Baik":0,
+    "Perlu Perbaikan":0,
+    "Rusak Berat":0,
+    "Lainnya":0
+  };
+
+  dataAset.forEach(item=>{
+
+    const kondisi=kondisiKelompok(item.kondisi);
+
+    kelompok[kondisi]+=angka(item.jumlah);
+
+  });
+
+  const labels=Object.keys(kelompok);
+  const nilai=labels.map(k=>kelompok[k]);
+
+  if(grafikKondisi) grafikKondisi.destroy();
+  if(grafikJumlah) grafikJumlah.destroy();
+
+  grafikKondisi=new Chart(el("grafikKondisi"),{
+
+    type:"doughnut",
+
+    data:{
+      labels,
+      datasets:[{
+        label:"Jumlah Unit",
+        data:nilai,
+        backgroundColor:[
+          "#23965b",
+          "#e0a12c",
+          "#c0392b",
+          "#87958b"
+        ]
+      }]
+    },
+
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+
+      plugins:{
+        tooltip:{
+          callbacks:{
+            label:context=>
+              context.label+": "+context.raw+" unit"
+          }
+        }
+      }
+    }
+
+  });
+
+  grafikJumlah=new Chart(el("grafikJumlah"),{
+
+    type:"bar",
+
+    data:{
+      labels,
+      datasets:[{
+        label:"Jumlah Unit",
+        data:nilai,
+        backgroundColor:[
+          "#23965b",
+          "#e0a12c",
+          "#c0392b",
+          "#87958b"
+        ]
+      }]
+    },
+
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+
+      indexAxis:"y",
+
+      scales:{
+        x:{
+          beginAtZero:true,
+          ticks:{
+            precision:0
+          }
+        }
+      }
+    }
+
+  });
+
+}
+
+el("formAset").addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  const id=el("asetId").value;
+
+  const nama_barang=el("namaBarang").value.trim();
+  const jumlah=Number(el("jumlah").value);
+  const kondisi=el("kondisi").value.trim();
+  const lokasi=el("lokasi").value.trim();
+  const keterangan=el("keterangan").value.trim();
+
+  if(
+    !nama_barang ||
+    !kondisi ||
+    !Number.isInteger(jumlah) ||
+    jumlah<0
+  ){
+
+    tampilPesan(
+      "Periksa kembali nama barang, jumlah, dan kondisi.",
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  const tombol=el("tombolSimpan");
+
+  tombol.disabled=true;
+
+  tampilPesan("Menyimpan data inventaris...");
+
+  try{
+
+    const data={
+      nama_barang,
+      jumlah,
+      kondisi,
+      lokasi,
+      keterangan
+    };
+
+    let hasil;
+
+    if(id){
+
+      hasil=await supabaseClient
+        .from("inventory")
+        .update(data)
+        .eq("id",id);
+
+    }else{
+
+      hasil=await supabaseClient
+        .from("inventory")
+        .insert(data);
+
+    }
+
+    if(hasil.error){
+      throw hasil.error;
+    }
+
+    resetForm();
+
+    const berhasil=await muatAset();
+
+    if(berhasil){
+
+      tampilPesan(
+        id
+        ? "Data aset berhasil diperbarui."
+        : "Aset berhasil ditambahkan."
+      );
+
+    }
+
+  }catch(error){
+
+    tampilPesan(
+      "Gagal menyimpan aset: "+error.message,
+      "#c0392b"
+    );
+
+  }finally{
+
+    tombol.disabled=false;
+
+  }
+
+});
+
+function editAset(id){
+
+  const item=dataAset.find(
+    p=>String(p.id)===String(id)
+  );
+
+  if(!item) return;
+
+  el("asetId").value=item.id;
+  el("namaBarang").value=item.nama_barang;
+  el("jumlah").value=item.jumlah;
+  el("kondisi").value=item.kondisi;
+  el("lokasi").value=item.lokasi || "";
+  el("keterangan").value=item.keterangan || "";
+
+  el("tombolSimpan").textContent="Perbarui Aset";
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+}
+
+async function hapusAset(id){
+
+  if(!confirm("Yakin ingin menghapus data aset ini?")){
+    return;
+  }
+
+  tampilPesan("Menghapus data aset...");
+
+  const {error}=await supabaseClient
+    .from("inventory")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+
+    tampilPesan(
+      "Gagal menghapus aset: "+error.message,
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  const berhasil=await muatAset();
+
+  if(berhasil){
+    tampilPesan("Data aset berhasil dihapus.");
+  }
+
+}
+
+el("tombolReset").addEventListener("click",function(){
+
+  resetForm();
+  tampilPesan("Formulir sudah dibersihkan.");
+
+});
+
+el("pencarian").addEventListener("input",tampilkanTabel);
+
+(async function mulai(){
+
+  if(!window.supabase || !window.supabase.createClient){
+
+    tampilPesan(
+      "Pustaka Supabase gagal dimuat. Periksa koneksi internet.",
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  const boleh=await periksaAkses();
+
+  if(boleh){
+    await muatAset();
+  }
+
+})();
+</script>
+
+</body>
+</html>
