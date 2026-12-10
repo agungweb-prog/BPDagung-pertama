@@ -286,11 +286,11 @@ function tampilkanTabel(){
 
 function tampilkanRingkasan(){
   const masuk=dataKas
-    .filter(p=>p.jenis==="Pemasukan")
+    .filter(p=>p.jenis==="pemasukan")
     .reduce((s,p)=>s+Number(p.jumlah),0);
 
   const keluar=dataKas
-    .filter(p=>p.jenis==="Pengeluaran")
+    .filter(p=>p.jenis==="pengeluaran")
     .reduce((s,p)=>s+Number(p.jumlah),0);
 
   el("totalMasuk").textContent=rupiah(masuk);
@@ -311,9 +311,9 @@ function buatGrafik(){
       kelompok[bulan]={masuk:0,keluar:0};
     }
 
-    if(p.jenis==="Pemasukan"){
+    if(p.jenis==="pemasukan"){
       kelompok[bulan].masuk+=Number(p.jumlah);
-    }else if(p.jenis==="Pengeluaran"){
+    }else if(p.jenis==="pengeluaran"){
       kelompok[bulan].keluar+=Number(p.jumlah);
     }
   });
@@ -338,8 +338,8 @@ function buatGrafik(){
     data:{
       labels:labelBulan,
       datasets:[
-        {label:"Pemasukan",data:masuk,backgroundColor:"#23965b"},
-        {label:"Pengeluaran",data:keluar,backgroundColor:"#d65a4a"}
+        {label:"pemasukan",data:masuk,backgroundColor:"#23965b"},
+        {label:"pengeluaran",data:keluar,backgroundColor:"#d65a4a"}
       ]
     },
     options:{
@@ -355,7 +355,7 @@ function buatGrafik(){
   chartPerbandingan=new Chart(el("grafikPerbandingan"),{
     type:"doughnut",
     data:{
-      labels:["Pemasukan","Pengeluaran"],
+      labels:["pemasukan","pengeluaran"],
       datasets:[{
         data:[totalMasuk,totalKeluar],
         backgroundColor:["#23965b","#d65a4a"]
