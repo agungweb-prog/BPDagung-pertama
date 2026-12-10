@@ -1,1 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengaturan Website | BPD Sukadamai</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f6f3;color:#29392e}
+header{background:linear-gradient(120deg,#105b37,#23965b);color:white;padding:22px}
+header h2{margin:0 0 7px}
+.back{color:white;display:inline-block;margin-top:12px}
+.container{max-width:1100px;margin:auto;padding:20px}
+.panel{background:white;padding:20px;border-radius:13px;margin-bottom:20px;box-shadow:0 3px 14px #0000000b}
+h3{color:#176b42;margin-top:0}
+label{font-weight:bold;font-size:14px;display:block}
+input{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #ccd9cf;border-radius:8px;font-size:15px}
+button{border:0;border-radius:7px;padding:12px 17px;margin:4px;cursor:pointer;background:#176b42;color:white}
+button:disabled{opacity:.5;cursor:not-allowed}
+.btn-gray{background:#68766d}
+.item{border:1px solid #e2eae3;border-radius:10px;padding:16px;margin:15px 0}
+.item h4{color:#176b42;margin:0 0 8px}
+.preview{width:100%;max-height:260px;object-fit:contain;background:#edf2ee;border-radius:8px;margin:8px 0;display:none}
+.preview-logo{max-width:220px}
+.hint{font-size:13px;color:#68766d;line-height:1.5}
+#pesan{font-weight:bold;line-height:1.5}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){
+ .container{padding:12px}
+ .panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>PENGATURAN WEBSITE BPD</h2>
+  <div>Pengelolaan Tampilan Website Desa Sukadamai</div>
+  <a class="back" href="admin.html">← Kembali ke Dashboard</a>
+</header>
+
+<div class="container">
+
+  <section class="panel">
+    <h3>Identitas Website</h3>
+    <p class="hint">
+      Atur logo dan gambar atau video latar untuk setiap bagian website.
+      File yang diunggah disimpan di Supabase Storage.
+    </p>
+
+    <div id="daftarPengaturan">
+
+      <div class="item">
+        <h4>Logo BPD</h4>
+        <label>Pilih Logo (PNG, JPG, WEBP)</label>
+        <input type="file" id="fileLogo" accept="image/png,image/jpeg,image/webp">
+        <img id="previewLogo" class="preview preview-logo" alt="Pratinjau logo">
+        <p class="hint">Disarankan menggunakan gambar PNG dengan latar transparan.</p>
+      </div>
+
+      <div class="item">
+        <h4>Latar Beranda</h4>
+        <label>Pilih Foto atau Video</label>
+        <input type="file" id="fileHome" accept="image/*,video/mp4,video/webm">
+        <div id="previewHome"></div>
+      </div>
+
+      <div class="item">
+        <h4>Latar Profil</h4>
+        <label>Pilih Foto atau Video</label>
+        <input type="file" id="fileProfile" accept="image/*,video/mp4,video/webm">
+        <div id="previewProfile"></div>
+      </div>
+
+      <div class="item">
+        <h4>Latar Wilayah</h4>
+        <label>Pilih Foto atau Video</label>
+        <input type="file" id="fileWilayah" accept="image/*,video/mp4,video/webm">
+        <div id="previewWilayah"></div>
+      </div>
+
+      <div class="item">
+        <h4>Latar Kegiatan</h4>
+        <label>Pilih Foto atau Video</label>
+        <input type="file" id="fileAgenda" accept="image/*,video/mp4,video/webm">
+        <div id="previewAgenda"></div>
+      </div>
+
+      <div class="item">
+        <h4>Latar Program</h4>
+        <label>Pilih Foto atau Video</label>
+        <input type="file" id="fileProgram" accept="image/*,video/mp4,video/webm">
+        <div id="previewProgram"></div>
+      </div>
+
+      <div class="item">
+        <h4>Latar Keuangan</h4>
+        <label>Pilih Foto atau Video</label>
+        <input type="file" id="fileFinance" accept="image/*,video/mp4,video/webm">
+        <div id="previewFinance"></div>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button type="button" id="tombolSimpan">
+        Simpan Semua Pengaturan
+      </button>
+
+      <button type="button" class="btn-gray" id="tombolMuat">
+        Muat Ulang Pengaturan
+      </button>
+    </div>
+
+    <p id="pesan">Memeriksa akses...</p>
+
+  </section>
+
+  <section class="panel">
+    <h3>Informasi Penyimpanan</h3>
+    <p class="hint">
+      Nama bucket: <b>bpd-media</b><br>
+      Tabel pengaturan: <b>site_settings</b><br>
+      Kunci pengaturan: <b>website_appearance</b>
+    </p>
+    <p class="hint">
+      Pengaturan yang disimpan akan menjadi sumber konfigurasi
+      tampilan website publik. Tahap berikutnya adalah menghubungkan
+      pengaturan ini ke halaman index.html.
+    </p>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://jysgegohlwrxnjdobwiw.supabase.co";
+
+// Gunakan Publishable Key yang sama dengan halaman admin lainnya.
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const KUNCI_PENGATURAN = "website_appearance";
+const NAMA_BUCKET = "bpd-media";
+
+const daftarFile = {
+  logo: {
+    input:"fileLogo",
+    preview:"previewLogo",
+    nama:"Logo BPD",
+    gambarSaja:true,
+    batas:5
+  },
+  home: {
+    input:"fileHome",
+    preview:"previewHome",
+    nama:"Beranda",
+    batas:50
+  },
+  profile: {
+    input:"fileProfile",
+    preview:"previewProfile",
+    nama:"Profil",
+    batas:50
+  },
+  wilayah: {
+    input:"fileWilayah",
+    preview:"previewWilayah",
+    nama:"Wilayah",
+    batas:50
+  },
+  agenda: {
+    input:"fileAgenda",
+    preview:"previewAgenda",
+    nama:"Kegiatan",
+    batas:50
+  },
+  program: {
+    input:"fileProgram",
+    preview:"previewProgram",
+    nama:"Program",
+    batas:50
+  },
+  finance: {
+    input:"fileFinance",
+    preview:"previewFinance",
+    nama:"Keuangan",
+    batas:50
+  }
+};
+
+let pengaturan = {};
+let fileLokal = {};
+
+const el = id => document.getElementById(id);
+
+function tampilPesan(teks,warna="#176b42"){
+  el("pesan").textContent=teks;
+  el("pesan").style.color=warna;
+}
+
+async function periksaAkses(){
+
+  const {data:{session},error} =
+    await supabaseClient.auth.getSession();
+
+  if(error || !session){
+    window.location.href="login.html";
+    return false;
+  }
+
+  const {data:profil,error:profilError} =
+    await supabaseClient
+      .from("profiles")
+      .select("nama,jabatan,role")
+      .eq("id",session.user.id)
+      .single();
+
+  if(profilError || !profil ||
+     !["ketua","sekretaris"].includes(profil.role)){
+
+    alert("Akses hanya untuk pengurus BPD.");
+
+    await supabaseClient.auth.signOut();
+
+    window.location.href="login.html";
+    return false;
+  }
+
+  return true;
+}
+
+// Menampilkan pratinjau file lokal atau URL tersimpan
+function tampilkanPreview(kunci,sumber,isVideo){
+
+  const konfigurasi=daftarFile[kunci];
+  const wadah=el(konfigurasi.preview);
+
+  if(kunci==="logo"){
+
+    wadah.src=sumber;
+    wadah.style.display="block";
+    return;
+  }
+
+  wadah.innerHTML="";
+
+  if(!sumber) return;
+
+  let media;
+
+  if(isVideo){
+
+    media=document.createElement("video");
+    media.controls=true;
+    media.muted=true;
+    media.playsInline=true;
+
+  }else{
+
+    media=document.createElement("img");
+    media.alt="Pratinjau "+konfigurasi.nama;
+
+  }
+
+  media.className="preview";
+  media.style.display="block";
+  media.src=sumber;
+
+  wadah.appendChild(media);
+}
+
+// Mengambil pengaturan dari database
+async function muatPengaturan(){
+
+  tampilPesan("Memuat pengaturan website...");
+
+  const {data,error}=await supabaseClient
+    .from("site_settings")
+    .select("setting_key,setting_value")
+    .eq("setting_key",KUNCI_PENGATURAN)
+    .maybeSingle();
+
+  if(error){
+
+    tampilPesan(
+      "Gagal memuat pengaturan: "+error.message,
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  pengaturan=data?.setting_value || {};
+
+  Object.keys(daftarFile).forEach(kunci=>{
+
+    const url=pengaturan[kunci]?.url || "";
+    const tipe=pengaturan[kunci]?.type || "";
+
+    if(url){
+
+      tampilkanPreview(
+        kunci,
+        url,
+        tipe.startsWith("video/")
+      );
+
+    }
+
+  });
+
+  tampilPesan(
+    "Pengaturan berhasil dimuat."
+  );
+}
+
+// Pratinjau ketika pengguna memilih file
+Object.keys(daftarFile).forEach(kunci=>{
+
+  const konfigurasi=daftarFile[kunci];
+
+  el(konfigurasi.input).addEventListener("change",function(){
+
+    const file=this.files[0];
+
+    if(!file) return;
+
+    if(file.size>konfigurasi.batas*1024*1024){
+
+      alert(
+        "Ukuran file "+konfigurasi.nama+
+        " maksimal "+konfigurasi.batas+" MB."
+      );
+
+      this.value="";
+      return;
+    }
+
+    if(konfigurasi.gambarSaja &&
+       !file.type.startsWith("image/")){
+
+      alert("Logo harus berupa file gambar.");
+      this.value="";
+      return;
+    }
+
+    if(!konfigurasi.gambarSaja &&
+       !file.type.startsWith("image/") &&
+       !["video/mp4","video/webm"].includes(file.type)){
+
+      alert("Gunakan gambar atau video MP4/WEBM.");
+      this.value="";
+      return;
+    }
+
+    fileLokal[kunci]=file;
+
+    const url=URL.createObjectURL(file);
+
+    tampilkanPreview(
+      kunci,
+      url,
+      file.type.startsWith("video/")
+    );
+
+  });
+
+});
+
+// Nama file aman untuk penyimpanan
+function namaAman(nama){
+
+  return nama
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g,"-")
+    .replace(/-+/g,"-");
+}
+
+// Mengunggah file ke Supabase Storage
+async function unggahFile(kunci,file){
+
+  const konfigurasi=daftarFile[kunci];
+
+  const namaFile=
+    kunci+"-"+Date.now()+"-"+namaAman(file.name);
+
+  const lokasi="pengaturan/"+namaFile;
+
+  const {data,error}=await supabaseClient
+    .storage
+    .from(NAMA_BUCKET)
+    .upload(lokasi,file,{
+      upsert:false,
+      contentType:file.type,
+      cacheControl:"3600"
+    });
+
+  if(error) throw error;
+
+  const {data:publicData} =
+    supabaseClient
+      .storage
+      .from(NAMA_BUCKET)
+      .getPublicUrl(data.path);
+
+  return {
+    url:publicData.publicUrl,
+    type:file.type,
+    path:data.path,
+    updated_at:new Date().toISOString()
+  };
+}
+
+// Menyimpan seluruh pengaturan
+async function simpanPengaturan(){
+
+  const tombol=el("tombolSimpan");
+
+  tombol.disabled=true;
+
+  try{
+
+    const kunci=Object.keys(fileLokal);
+
+    for(let i=0;i<kunci.length;i++){
+
+      const nama=kunci[i];
+      const file=fileLokal[nama];
+
+      tampilPesan(
+        "Mengunggah "+daftarFile[nama].nama+
+        " ("+(i+1)+"/"+kunci.length+")..."
+      );
+
+      pengaturan[nama]=await unggahFile(nama,file);
+
+    }
+
+    tampilPesan("Menyimpan pengaturan ke database...");
+
+    const {data:lama,error:cariError}=await supabaseClient
+      .from("site_settings")
+      .select("setting_key")
+      .eq("setting_key",KUNCI_PENGATURAN)
+      .maybeSingle();
+
+    if(cariError) throw cariError;
+
+    let hasil;
+
+    if(lama){
+
+      hasil=await supabaseClient
+        .from("site_settings")
+        .update({
+          setting_value:pengaturan
+        })
+        .eq("setting_key",KUNCI_PENGATURAN);
+
+    }else{
+
+      hasil=await supabaseClient
+        .from("site_settings")
+        .insert({
+          setting_key:KUNCI_PENGATURAN,
+          setting_value:pengaturan
+        });
+
+    }
+
+    if(hasil.error) throw hasil.error;
+
+    fileLokal={};
+
+    Object.values(daftarFile).forEach(k=>{
+      el(k.input).value="";
+    });
+
+    tampilPesan(
+      "Berhasil! Semua pengaturan sudah tersimpan."
+    );
+
+  }catch(error){
+
+    tampilPesan(
+      "Gagal menyimpan: "+error.message,
+      "#c0392b"
+    );
+
+  }finally{
+
+    tombol.disabled=false;
+
+  }
+
+}
+
+el("tombolSimpan").addEventListener(
+  "click",
+  simpanPengaturan
+);
+
+el("tombolMuat").addEventListener(
+  "click",
+  muatPengaturan
+);
+
+// Memulai halaman
+(async function mulai(){
+
+  if(!window.supabase || !window.supabase.createClient){
+
+    tampilPesan(
+      "Pustaka Supabase gagal dimuat.",
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  const boleh=await periksaAkses();
+
+  if(boleh){
+    await muatPengaturan();
+  }
+
+})();
+</script>
+
+</body>
+</html>
