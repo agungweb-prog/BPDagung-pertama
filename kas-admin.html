@@ -20,7 +20,7 @@ h3{color:#176b42;margin-top:0}
 label{font-weight:bold;font-size:14px}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd9cf;border-radius:8px;font-size:15px}
 button{border:0;border-radius:7px;padding:11px 15px;margin:3px;cursor:pointer;background:#176b42;color:white}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .btn-edit{background:#d18a16}
 .btn-delete{background:#c0392b}
 .btn-gray{background:#68766d}
@@ -37,7 +37,8 @@ button:disabled{opacity:.5}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #e6ece7;font-size:14px}
 th{background:#edf5ef}
-#pesan{font-weight:bold}
+#pesan{font-weight:bold;line-height:1.5}
+.info{font-size:13px;color:#64756a;margin-top:8px}
 @media(max-width:650px){
  .container{padding:12px}
  .panel{padding:14px}
@@ -69,8 +70,8 @@ th{background:#edf5ef}
 
       <label>Jenis Transaksi</label>
       <select id="jenis" required>
-        <option value="pemasukan">pemasukan</option>
-        <option value="pengeluaran">pengeluaran</option>
+        <option value="pemasukan">Pemasukan</option>
+        <option value="pengeluaran">Pengeluaran</option>
       </select>
 
       <label>Keterangan Transaksi</label>
@@ -82,7 +83,7 @@ th{background:#edf5ef}
         required placeholder="Contoh: 500000">
 
       <button type="submit" id="tombolSimpan">Simpan Transaksi</button>
-      <button type="button" class="btn-gray" onclick="resetForm()">
+      <button type="button" class="btn-gray" id="tombolReset">
         Bersihkan Form
       </button>
     </form>
@@ -140,6 +141,7 @@ th{background:#edf5ef}
       </div>
 
     </div>
+    <p class="info">Grafik diperbarui otomatis berdasarkan transaksi yang tersimpan.</p>
   </section>
 
   <section class="panel">
@@ -166,9 +168,12 @@ th{background:#edf5ef}
 </div>
 
 <script>
+"use strict";
+
 const SUPABASE_URL =
   "https://jysgegohlwrxnjdobwiw.supabase.co";
 
+// Masukkan Publishable Key yang sudah digunakan pada file lama.
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_znbvK_Rdwt56wk-rH3G4ww_qufgFfz_";
 
@@ -184,6 +189,7 @@ let chartSaldo = null;
 
 const el = id => document.getElementById(id);
 
+// Format rupiah
 function rupiah(angka){
   return new Intl.NumberFormat("id-ID",{
     style:"currency",
@@ -192,10 +198,25 @@ function rupiah(angka){
   }).format(angka || 0);
 }
 
+// Membaca angka secara aman
+function angka(nilai){
+  const hasil = Number(nilai);
+  return Number.isFinite(hasil) ? hasil : 0;
+}
+
+// Menyeragamkan jenis transaksi
+function jenisNormal(nilai){
+  return String(nilai || "").trim().toLowerCase();
+}
+
+// Mengamankan teks dari database
 function aman(nilai){
   return String(nilai ?? "").replace(/[&<>"']/g,h=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#039;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
   })[h]);
 }
 
@@ -204,7 +225,9 @@ function tampilPesan(teks,warna="#176b42"){
   el("pesan").style.color=warna;
 }
 
+// Pemeriksaan akses pengurus
 async function periksaAkses(){
+
   const {data:{session},error} =
     await supabaseClient.auth.getSession();
 
@@ -222,8 +245,11 @@ async function periksaAkses(){
 
   if(profilError || !profil ||
      !["ketua","sekretaris"].includes(profil.role)){
+
     alert("Akses hanya untuk pengurus BPD.");
+
     await supabaseClient.auth.signOut();
+
     window.location.href="login.html";
     return false;
   }
@@ -231,244 +257,516 @@ async function periksaAkses(){
   return true;
 }
 
+// Membersihkan formulir
 function resetForm(){
+
   el("formKas").reset();
   el("transaksiId").value="";
+  el("jenis").value="pemasukan";
+
   el("tombolSimpan").textContent="Simpan Transaksi";
 }
 
+// Mengambil data dari Supabase
 async function muatKas(){
+
+  tampilPesan("Memuat data keuangan...");
+
   const {data,error} = await supabaseClient
     .from("finance_transactions")
     .select("id,tanggal,jenis,keterangan,jumlah,bukti_url")
     .order("tanggal",{ascending:false});
 
   if(error){
-    tampilPesan("Gagal memuat transaksi: "+error.message,"#c0392b");
-    return;
+
+    tampilPesan(
+      "Gagal memuat transaksi: "+error.message,
+      "#c0392b"
+    );
+
+    return false;
   }
 
-  dataKas=data || [];
+  dataKas = (data || []).map(item=>({
+
+    ...item,
+
+    jenis:jenisNormal(item.jenis),
+
+    jumlah:angka(item.jumlah)
+
+  }));
+
   tampilkanTabel();
   tampilkanRingkasan();
   buatGrafik();
+
+  tampilPesan(
+    "Data berhasil dimuat. Jumlah transaksi: "+dataKas.length
+  );
+
+  return true;
 }
 
+// Menampilkan tabel transaksi
 function tampilkanTabel(){
+
   const tbody=el("daftarKas");
 
   if(dataKas.length===0){
-    tbody.innerHTML='<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+
+    tbody.innerHTML=
+      '<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+
     return;
   }
 
   tbody.innerHTML=dataKas.map(item=>{
+
     const tanggal = item.tanggal
-      ? new Date(item.tanggal+"T00:00:00").toLocaleDateString("id-ID")
+      ? new Date(item.tanggal+"T00:00:00")
+          .toLocaleDateString("id-ID",{
+            day:"numeric",
+            month:"long",
+            year:"numeric"
+          })
       : "-";
+
+    const jenisTampil =
+      item.jenis==="pemasukan"
+      ? "Pemasukan"
+      : item.jenis==="pengeluaran"
+        ? "Pengeluaran"
+        : "Tidak dikenal";
 
     return `
       <tr>
         <td>${tanggal}</td>
-        <td>${aman(item.jenis)}</td>
+        <td>${jenisTampil}</td>
         <td>${aman(item.keterangan)}</td>
-        <td>${rupiah(Number(item.jumlah))}</td>
+        <td>${rupiah(item.jumlah)}</td>
         <td>
           <button class="btn-edit"
-            onclick="editTransaksi('${item.id}')">Edit</button>
+            onclick="editTransaksi('${aman(item.id)}')">
+            Edit
+          </button>
+
           <button class="btn-delete"
-            onclick="hapusTransaksi('${item.id}')">Hapus</button>
+            onclick="hapusTransaksi('${aman(item.id)}')">
+            Hapus
+          </button>
         </td>
       </tr>
     `;
+
   }).join("");
 }
 
-function tampilkanRingkasan(){
-  const masuk=dataKas
-    .filter(p=>p.jenis==="pemasukan")
-    .reduce((s,p)=>s+Number(p.jumlah),0);
+// Menghitung total pemasukan dan pengeluaran
+function hitungKeuangan(){
 
-  const keluar=dataKas
-    .filter(p=>p.jenis==="pengeluaran")
-    .reduce((s,p)=>s+Number(p.jumlah),0);
+  let masuk=0;
+  let keluar=0;
 
-  el("totalMasuk").textContent=rupiah(masuk);
-  el("totalKeluar").textContent=rupiah(keluar);
-  el("saldoAkhir").textContent=rupiah(masuk-keluar);
-  el("jumlahTransaksi").textContent=dataKas.length;
+  dataKas.forEach(item=>{
+
+    const nominal=angka(item.jumlah);
+    const jenis=jenisNormal(item.jenis);
+
+    if(jenis==="pemasukan"){
+      masuk+=nominal;
+    }
+
+    if(jenis==="pengeluaran"){
+      keluar+=nominal;
+    }
+
+  });
+
+  return {
+    masuk,
+    keluar,
+    saldo:masuk-keluar
+  };
 }
 
+// Menampilkan ringkasan
+function tampilkanRingkasan(){
+
+  const hasil=hitungKeuangan();
+
+  el("totalMasuk").textContent=rupiah(hasil.masuk);
+  el("totalKeluar").textContent=rupiah(hasil.keluar);
+  el("saldoAkhir").textContent=rupiah(hasil.saldo);
+  el("jumlahTransaksi").textContent=dataKas.length;
+
+}
+
+// Membuat grafik
 function buatGrafik(){
+
+  if(typeof Chart==="undefined"){
+
+    tampilPesan(
+      "Data berhasil dimuat, tetapi pustaka grafik gagal dimuat. Periksa koneksi internet.",
+      "#c0392b"
+    );
+
+    return;
+  }
+
+  // Urutkan transaksi dari tanggal paling lama
+  const transaksiUrut=[...dataKas].sort((a,b)=>{
+
+    const tanggalA=String(a.tanggal || "");
+    const tanggalB=String(b.tanggal || "");
+
+    return tanggalA.localeCompare(tanggalB);
+
+  });
+
+  // Kelompokkan transaksi per bulan
   const kelompok={};
 
-  [...dataKas].reverse().forEach(p=>{
-    if(!p.tanggal) return;
+  transaksiUrut.forEach(item=>{
 
-    const bulan=p.tanggal.substring(0,7);
+    if(!item.tanggal) return;
+
+    const bulan=String(item.tanggal).substring(0,7);
 
     if(!kelompok[bulan]){
-      kelompok[bulan]={masuk:0,keluar:0};
+      kelompok[bulan]={
+        masuk:0,
+        keluar:0
+      };
     }
 
-    if(p.jenis==="pemasukan"){
-      kelompok[bulan].masuk+=Number(p.jumlah);
-    }else if(p.jenis==="pengeluaran"){
-      kelompok[bulan].keluar+=Number(p.jumlah);
+    if(item.jenis==="pemasukan"){
+      kelompok[bulan].masuk+=angka(item.jumlah);
     }
+
+    if(item.jenis==="pengeluaran"){
+      kelompok[bulan].keluar+=angka(item.jumlah);
+    }
+
   });
 
   const bulan=Object.keys(kelompok).sort();
 
   const labelBulan=bulan.map(b=>{
-    const [tahun,angka]=b.split("-");
-    return new Date(Number(tahun),Number(angka)-1,1)
-      .toLocaleDateString("id-ID",{month:"short",year:"numeric"});
+
+    const [tahun,angkaBulan]=b.split("-");
+
+    return new Date(
+      Number(tahun),
+      Number(angkaBulan)-1,
+      1
+    ).toLocaleDateString("id-ID",{
+      month:"short",
+      year:"numeric"
+    });
+
   });
 
   const masuk=bulan.map(b=>kelompok[b].masuk);
   const keluar=bulan.map(b=>kelompok[b].keluar);
 
+  // Hapus grafik lama sebelum membuat grafik baru
   if(chartBulanan) chartBulanan.destroy();
   if(chartPerbandingan) chartPerbandingan.destroy();
   if(chartSaldo) chartSaldo.destroy();
 
+  // Grafik batang bulanan
   chartBulanan=new Chart(el("grafikBulanan"),{
+
     type:"bar",
+
     data:{
-      labels:labelBulan,
+      labels:labelBulan.length ? labelBulan : ["Belum ada data"],
+
       datasets:[
-        {label:"pemasukan",data:masuk,backgroundColor:"#23965b"},
-        {label:"pengeluaran",data:keluar,backgroundColor:"#d65a4a"}
+        {
+          label:"Pemasukan",
+          data:masuk.length ? masuk : [0],
+          backgroundColor:"#23965b"
+        },
+        {
+          label:"Pengeluaran",
+          data:keluar.length ? keluar : [0],
+          backgroundColor:"#d65a4a"
+        }
       ]
     },
+
     options:{
       responsive:true,
       maintainAspectRatio:false,
-      scales:{y:{beginAtZero:true}}
+
+      scales:{
+        y:{
+          beginAtZero:true,
+          ticks:{
+            callback:value=>rupiah(value)
+          }
+        }
+      },
+
+      plugins:{
+        tooltip:{
+          callbacks:{
+            label:context=>
+              context.dataset.label+": "+rupiah(context.raw)
+          }
+        }
+      }
     }
+
   });
 
-  const totalMasuk=masuk.reduce((a,b)=>a+b,0);
-  const totalKeluar=keluar.reduce((a,b)=>a+b,0);
+  // Diagram perbandingan
+  const hasil=hitungKeuangan();
 
   chartPerbandingan=new Chart(el("grafikPerbandingan"),{
+
     type:"doughnut",
+
     data:{
-      labels:["pemasukan","pengeluaran"],
+      labels:["Pemasukan","Pengeluaran"],
+
       datasets:[{
-        data:[totalMasuk,totalKeluar],
-        backgroundColor:["#23965b","#d65a4a"]
+        data:[hasil.masuk,hasil.keluar],
+
+        backgroundColor:[
+          "#23965b",
+          "#d65a4a"
+        ]
       }]
     },
+
     options:{
       responsive:true,
-      maintainAspectRatio:false
+      maintainAspectRatio:false,
+
+      plugins:{
+        tooltip:{
+          callbacks:{
+            label:context=>
+              context.label+": "+rupiah(context.raw)
+          }
+        }
+      }
     }
+
   });
 
+  // Kurva perkembangan saldo
   let saldo=0;
+
   const labelSaldo=[];
   const nilaiSaldo=[];
 
-  [...dataKas].reverse().forEach(p=>{
-    if(p.jenis==="pemasukan"){
-      saldo+=Number(p.jumlah);
-    }else if(p.jenis==="pengeluaran"){
-      saldo-=Number(p.jumlah);
+  transaksiUrut.forEach(item=>{
+
+    if(item.jenis==="pemasukan"){
+      saldo+=angka(item.jumlah);
     }
 
+    if(item.jenis==="pengeluaran"){
+      saldo-=angka(item.jumlah);
+    }
+
+    const tanggal=item.tanggal
+      ? new Date(item.tanggal+"T00:00:00")
+      : null;
+
     labelSaldo.push(
-      new Date(p.tanggal+"T00:00:00")
-        .toLocaleDateString("id-ID",{day:"numeric",month:"short"})
+      tanggal
+      ? tanggal.toLocaleDateString("id-ID",{
+          day:"numeric",
+          month:"short",
+          year:"numeric"
+        })
+      : "-"
     );
+
     nilaiSaldo.push(saldo);
+
   });
 
   chartSaldo=new Chart(el("grafikSaldo"),{
+
     type:"line",
+
     data:{
-      labels:labelSaldo,
+      labels:labelSaldo.length
+        ? labelSaldo
+        : ["Belum ada data"],
+
       datasets:[{
-        label:"Saldo berjalan",
-        data:nilaiSaldo,
+
+        label:"Saldo Berjalan",
+
+        data:nilaiSaldo.length
+          ? nilaiSaldo
+          : [0],
+
         borderColor:"#23965b",
         backgroundColor:"#23965b22",
+
         fill:true,
         tension:.3
+
       }]
     },
+
     options:{
       responsive:true,
       maintainAspectRatio:false,
-      scales:{y:{beginAtZero:false}}
+
+      scales:{
+        y:{
+          ticks:{
+            callback:value=>rupiah(value)
+          }
+        }
+      },
+
+      plugins:{
+        tooltip:{
+          callbacks:{
+            label:context=>
+              "Saldo: "+rupiah(context.raw)
+          }
+        }
+      }
     }
+
   });
+
 }
 
+// Simpan transaksi baru atau perbarui transaksi
 el("formKas").addEventListener("submit",async function(e){
+
   e.preventDefault();
 
   const id=el("transaksiId").value;
   const tanggal=el("tanggal").value;
-  const jenis=el("jenis").value;
+  const jenis=jenisNormal(el("jenis").value);
   const keterangan=el("keterangan").value.trim();
   const jumlah=Number(el("jumlah").value);
 
-  if(!tanggal || !keterangan ||
-     !Number.isFinite(jumlah) || jumlah<=0){
-    tampilPesan("Periksa kembali tanggal, keterangan, dan jumlah.","#c0392b");
+  if(
+    !tanggal ||
+    !keterangan ||
+    !["pemasukan","pengeluaran"].includes(jenis) ||
+    !Number.isFinite(jumlah) ||
+    jumlah<=0
+  ){
+
+    tampilPesan(
+      "Periksa kembali tanggal, jenis, keterangan, dan jumlah.",
+      "#c0392b"
+    );
+
     return;
   }
 
   const tombol=el("tombolSimpan");
+
   tombol.disabled=true;
+
   tampilPesan("Menyimpan transaksi...");
 
   try{
-    const data={tanggal,jenis,keterangan,jumlah};
+
+    const data={
+      tanggal,
+      jenis,
+      keterangan,
+      jumlah
+    };
+
     let hasil;
 
     if(id){
+
       hasil=await supabaseClient
         .from("finance_transactions")
         .update(data)
         .eq("id",id);
+
     }else{
+
       hasil=await supabaseClient
         .from("finance_transactions")
         .insert(data);
+
     }
 
-    if(hasil.error) throw hasil.error;
+    if(hasil.error){
+      throw hasil.error;
+    }
 
-    tampilPesan("Transaksi berhasil disimpan.");
     resetForm();
-    await muatKas();
+
+    const berhasil=await muatKas();
+
+    if(berhasil){
+      tampilPesan(
+        id
+        ? "Transaksi berhasil diperbarui."
+        : "Transaksi berhasil disimpan."
+      );
+    }
 
   }catch(error){
-    tampilPesan("Gagal menyimpan: "+error.message,"#c0392b");
+
+    tampilPesan(
+      "Gagal menyimpan: "+error.message,
+      "#c0392b"
+    );
+
   }finally{
+
     tombol.disabled=false;
+
   }
+
 });
 
+// Mengisi formulir untuk edit
 function editTransaksi(id){
-  const item=dataKas.find(p=>String(p.id)===String(id));
+
+  const item=dataKas.find(
+    p=>String(p.id)===String(id)
+  );
+
   if(!item) return;
 
   el("transaksiId").value=item.id;
   el("tanggal").value=item.tanggal;
-  el("jenis").value=item.jenis;
+  el("jenis").value=jenisNormal(item.jenis);
   el("keterangan").value=item.keterangan;
   el("jumlah").value=item.jumlah;
 
   el("tombolSimpan").textContent="Perbarui Transaksi";
-  window.scrollTo({top:0,behavior:"smooth"});
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
 }
 
+// Menghapus transaksi
 async function hapusTransaksi(id){
-  if(!confirm("Yakin ingin menghapus transaksi ini?")) return;
+
+  if(!confirm("Yakin ingin menghapus transaksi ini?")){
+    return;
+  }
+
+  tampilPesan("Menghapus transaksi...");
 
   const {error}=await supabaseClient
     .from("finance_transactions")
@@ -476,17 +774,50 @@ async function hapusTransaksi(id){
     .eq("id",id);
 
   if(error){
-    tampilPesan("Gagal menghapus: "+error.message,"#c0392b");
+
+    tampilPesan(
+      "Gagal menghapus: "+error.message,
+      "#c0392b"
+    );
+
     return;
   }
 
-  tampilPesan("Transaksi berhasil dihapus.");
-  await muatKas();
+  const berhasil=await muatKas();
+
+  if(berhasil){
+    tampilPesan("Transaksi berhasil dihapus.");
+  }
+
 }
 
+// Tombol reset
+el("tombolReset").addEventListener("click",function(){
+
+  resetForm();
+  tampilPesan("Formulir sudah dibersihkan.");
+
+});
+
+// Memulai halaman
 (async function mulai(){
+
+  if(!window.supabase || !window.supabase.createClient){
+
+    tampilPesan(
+      "Koneksi pustaka Supabase gagal dimuat.",
+      "#c0392b"
+    );
+
+    return;
+  }
+
   const boleh=await periksaAkses();
-  if(boleh) await muatKas();
+
+  if(boleh){
+    await muatKas();
+  }
+
 })();
 </script>
 
