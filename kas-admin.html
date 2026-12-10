@@ -372,9 +372,9 @@ function buatGrafik(){
   const nilaiSaldo=[];
 
   [...dataKas].reverse().forEach(p=>{
-    if(p.jenis==="Pemasukan"){
+    if(p.jenis==="pemasukan"){
       saldo+=Number(p.jumlah);
-    }else if(p.jenis==="Pengeluaran"){
+    }else if(p.jenis==="pengeluaran"){
       saldo-=Number(p.jumlah);
     }
 
